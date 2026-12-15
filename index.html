@@ -1811,12 +1811,32 @@
             ctx.fillText(`HI ${String(Math.floor(spkHiScore)).padStart(5, '0')}  ${String(Math.floor(spkScore)).padStart(5, '0')}`, 330, 25);
         }
 
-        function muatDataDariSpreadsheet() {
-            showLoading("Mengambil data dari Cloud...");
+        function canonicalNamaPersonel(value) {
+            const original = String(value == null ? '' : value).trim();
+            const key = original.toLocaleLowerCase('id').replace(/\./g, '').replace(/\s+/g, ' ').trim();
+            const aliases = {
+                'anne g': 'Anne Greanne B. Sagita',
+                'ahmad': 'Ahmad Djunaidi'
+            };
+            return aliases[key] || original;
+        }
 
-            fetch(`${WEB_APP_URL}?_=${Date.now()}`, { cache: 'no-store' })
+        function normalizePilihanPersonel(values) {
+            return [...new Set((Array.isArray(values) ? values : [])
+                .map(canonicalNamaPersonel)
+                .filter(value => value))];
+        }
+
+        function muatDataDariSpreadsheet(options = {}) {
+            const silent = options.silent === true;
+            if (!silent) showLoading("Mengambil data dari Cloud...");
+
+            return fetch(`${WEB_APP_URL}?_=${Date.now()}`, { cache: 'no-store' })
                 .then(res => res.json())
                 .then(response => {
+                    if (!response || !Array.isArray(response.pengadaan)) {
+                        throw new Error('Data pekerjaan dari Spreadsheet tidak terbaca.');
+                    }
                     if (response.masterData && typeof response.masterData === 'object') {
                         masterData = { ...masterData, ...response.masterData };
                         renderMasterSettings();
@@ -1843,9 +1863,9 @@
                             review: pick(item, ['Review'], 'Review PPK'),
                             durasiWaktu: pick(item, ['Durasi Waktu'], '-'),
                             linkDokumen: pick(item, ['Link Dokumen Terkait/ Keterangan', 'Link Dokumen']),
-                            ppk: pick(item, ['PPK']),
+                            ppk: canonicalNamaPersonel(pick(item, ['PPK'])),
                             pic: pick(item, ['Petugas Pengadaan']),
-                            pokmil: pick(item, ['Petugas POKMIL/PP', 'Pokmil']),
+                            pokmil: canonicalNamaPersonel(pick(item, ['Petugas POKMIL/PP', 'Pokmil'])),
                             penetapan: pick(item, ['Penetapan Barang/Jasa', 'Penetapan']),
                             metodeBayar: pick(item, ['Metode Pembayaran']),
                             kodeMak: pick(item, ['Kode MAK']),
@@ -1899,15 +1919,19 @@
                     renderAplikasi();
                     renderTabelSpkKeuangan();
                     closeOfflineGameModal();
+                    return true;
                 })
                 .catch(err => {
                     console.error("Gagal memuat data:", err);
-                    tampilkanNotifPopup('error', 'Gagal Terhubung ke Database', 'Tidak dapat mengambil data dari Google Spreadsheet. Periksa koneksi internet Anda.');
-                    document.getElementById('tabelData').innerHTML = `<tr><td colspan="5" class="text-center text-rose-400 font-bold py-6">Gagal terhubung ke database Spreadsheet.</td></tr>`;
-                    openOfflineGameModal();
+                    if (!silent) {
+                        tampilkanNotifPopup('error', 'Gagal Terhubung ke Database', 'Tidak dapat mengambil data dari Google Spreadsheet. Periksa koneksi internet Anda.');
+                        document.getElementById('tabelData').innerHTML = `<tr><td colspan="5" class="text-center text-rose-400 font-bold py-6">Gagal terhubung ke database Spreadsheet.</td></tr>`;
+                        openOfflineGameModal();
+                    }
+                    return false;
                 })
                 .finally(() => {
-                    hideLoading();
+                    if (!silent) hideLoading();
                 });
         }
 
@@ -1994,9 +2018,14 @@
             for (let key in masterData) {
                 const selectEl = document.getElementById(key + 'Select');
                 if (selectEl) {
-                    const currentVal = selectedValues[key] || '';
+                    const isPersonel = key === 'ppk' || key === 'pokmil';
+                    const currentVal = isPersonel ? canonicalNamaPersonel(selectedValues[key]) : (selectedValues[key] || '');
+                    const masterOptions = isPersonel
+                        ? normalizePilihanPersonel(masterData[key])
+                        : (Array.isArray(masterData[key]) ? masterData[key] : []);
+                    const options = [...new Set([currentVal, ...masterOptions].filter(v => String(v || '').trim()))];
                     selectEl.innerHTML = `<option value="">-- Pilih --</option>` +
-                        masterData[key].map(v => `<option value="${escapeHtml(v)}" ${v === currentVal ? 'selected' : ''}>${escapeHtml(v)}</option>`).join('');
+                        options.map(v => `<option value="${escapeHtml(v)}" ${v === currentVal ? 'selected' : ''}>${escapeHtml(v)}</option>`).join('');
                 }
             }
 
@@ -2419,6 +2448,8 @@
 
         async function editData(id) {
             try { await pastikanLogin(); } catch (err) { return showToast(err.message || 'Login diperlukan.', 'error'); }
+            const dataTerbaruDimuat = await muatDataDariSpreadsheet({ silent: true });
+            if (!dataTerbaruDimuat) return showToast('Data terbaru belum berhasil diambil dari Spreadsheet. Coba Refresh Data, lalu buka Edit lagi.', 'error');
             const item = dataPengadaan.find(d => String(d.id) === String(id));
             if (!item) return;
             dataPengadaanSebelumEdit = { ...item };
