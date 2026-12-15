@@ -89,8 +89,8 @@
 
         .modal-backdrop-custom {
             position: fixed; inset: 0; background-color: rgba(5, 11, 20, 0.78); backdrop-filter: blur(5px);
-            z-index: 50; display: flex; justify-content: center; align-items: flex-start; padding-top: 2rem;
-            overflow-y: auto; padding-bottom: 2rem;
+            z-index: 50; display: flex; justify-content: center; align-items: flex-start; padding-top: 1.5rem;
+            overflow-y: auto; padding-bottom: 1.5rem;
         }
         .ringkasan-pembayaran { font-family: Arial, sans-serif; color: #111827; background: #fff; padding: 12px; border-radius: 8px; }
         .ringkasan-pembayaran table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 10px; }
@@ -125,7 +125,9 @@
         window.addEventListener('DOMContentLoaded', () => {
             const isDark = document.documentElement.classList.contains('dark');
             const iconEl = document.getElementById('iconDark');
-            if (iconEl) iconEl.className = isDark ? "fas fa-sun" : "fas fa-moon";
+            const labelEl = document.getElementById('labelTemaNav');
+            if (iconEl) iconEl.className = isDark ? "fas fa-sun text-[#fbbf24]" : "fas fa-moon text-[#fbbf24]";
+            if (labelEl) labelEl.innerText = isDark ? "Tema: Gelap" : "Tema: Terang";
         });
     </script>
 </head>
@@ -232,35 +234,47 @@
         <p class="text-sm font-semibold text-slate-700 dark:text-slate-100" id="toastMsg">Berhasil</p>
     </div>
 
-    <!-- NAVBAR UTAMA -->
-    <nav class="bg-[#050b14]/95 text-white shadow-lg border-b-2 border-[#00b4ff]/30 backdrop-blur-md sticky top-0 z-40 py-2.5 px-4 sm:px-6 lg:px-8">
+    <!-- NAVBAR UTAMA (Disesuaikan dengan referensi header instansi) -->
+    <nav class="bg-gradient-to-r from-[#0d47a1] via-[#1565c0] to-[#0b3b75] dark:from-[#050b14] dark:via-[#0a1526] dark:to-[#0c2647] text-white shadow-lg border-b border-white/15 backdrop-blur-md sticky top-0 z-40 py-2.5 px-4 sm:px-6 lg:px-8">
         <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-3">
             <div class="flex items-center space-x-3 shrink-0 w-full lg:w-auto justify-between lg:justify-start">
                 <div class="flex items-center space-x-3">
-                    <div class="w-10 h-10 rounded-xl bg-[#008ae6]/15 border border-[#00b4ff]/30 flex items-center justify-center shrink-0">
-                        <i class="fas fa-file-signature text-lg text-[#fbbf24]"></i>
+                    <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/25 flex items-center justify-center shrink-0 shadow-inner">
+                        <i class="fas fa-landmark text-lg text-[#fbbf24]"></i>
                     </div>
                     <div class="leading-tight">
                         <div class="flex items-center flex-wrap gap-2">
-                            <h1 class="text-base sm:text-lg font-bold tracking-wide text-white">SIP <span class="text-[#00b4ff]">(Sistem Informasi Pengadaan)</span></h1>
-                            <span id="networkBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                            <h1 class="text-sm sm:text-base font-extrabold tracking-wide text-white uppercase">SIP BBGTK PROVINSI JAWA BARAT</h1>
+                            <span id="networkBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
                                 <span class="w-1.5 h-1.5 mr-1.5 bg-emerald-400 rounded-full animate-pulse"></span> Online
                             </span>
                         </div>
-                        <p class="text-xs sm:text-sm text-[#fbbf24] font-medium">BBGTK Provinsi Jawa Barat</p>
+                        <p class="text-[11px] sm:text-xs text-sky-100 dark:text-[#fbbf24] font-medium">Sistem Informasi Pengadaan</p>
                     </div>
                 </div>
             </div>
 
-            <div class="flex items-center space-x-1 sm:space-x-2 overflow-x-auto w-full lg:w-auto py-1 custom-scroll">
-                <button type="button" onclick="switchTab('tab-list')" id="btnTabList" class="px-3 py-1.5 rounded-lg bg-[#008ae6]/25 text-white border border-[#00b4ff]/40 font-bold text-xs sm:text-sm transition whitespace-nowrap shadow-sm"><i class="fas fa-list mr-1 text-[#00b4ff]"></i> Daftar</button>
-                <button type="button" onclick="switchTab('tab-rekap')" id="btnTabRekap" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 font-medium text-xs sm:text-sm transition whitespace-nowrap"><i class="fas fa-chart-pie mr-1"></i> Matriks Rekap</button>
-                <button type="button" onclick="switchTab('tab-penomoran')" id="btnTabPenomoran" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 font-medium text-xs sm:text-sm transition whitespace-nowrap"><i class="fas fa-file-signature mr-1"></i> Penomoran Kontrak</button>
-                <button type="button" onclick="switchTab('tab-spk')" id="btnTabSpk" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 font-medium text-xs sm:text-sm transition whitespace-nowrap"><i class="fas fa-file-invoice-dollar mr-1"></i> SPK Keuangan</button>
-                <button type="button" onclick="switchTab('tab-database')" id="btnTabDatabase" class="hidden px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 font-medium text-xs sm:text-sm transition whitespace-nowrap"><i class="fas fa-database mr-1"></i> Data Base SIM</button>
-                <button type="button" onclick="switchTab('tab-setting')" id="btnTabSetting" class="hidden px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 font-medium text-xs sm:text-sm transition whitespace-nowrap"><i class="fas fa-cog mr-1"></i> Pengaturan</button>
-                <button type="button" id="btnLogoutSIP" onclick="logoutSIP()" class="hidden px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition whitespace-nowrap"><i class="fas fa-user-check mr-1 text-[#00b4ff]"></i><span id="labelUserSIP">Keluar</span></button>
-                <button type="button" onclick="toggleDark()" class="px-3 py-1.5 rounded-lg bg-[#fbbf24] hover:bg-amber-400 text-[#050b14] text-xs sm:text-sm font-bold transition shadow-sm ml-1" aria-label="Ganti Tema"><i class="fas fa-sun" id="iconDark"></i></button>
+            <div class="flex items-center space-x-1.5 overflow-x-auto w-full lg:w-auto py-1 custom-scroll">
+                <button type="button" onclick="switchTab('tab-list')" id="btnTabList" class="px-3 py-1.5 rounded-lg bg-white/20 text-white border border-white/30 font-bold text-xs transition whitespace-nowrap shadow-sm"><i class="fas fa-list mr-1.5"></i> Daftar</button>
+                <button type="button" onclick="switchTab('tab-rekap')" id="btnTabRekap" class="px-3 py-1.5 rounded-lg text-sky-100 hover:text-white hover:bg-white/10 font-medium text-xs transition whitespace-nowrap"><i class="fas fa-chart-pie mr-1.5"></i> Matriks Rekap</button>
+                <button type="button" onclick="switchTab('tab-penomoran')" id="btnTabPenomoran" class="px-3 py-1.5 rounded-lg text-sky-100 hover:text-white hover:bg-white/10 font-medium text-xs transition whitespace-nowrap"><i class="fas fa-file-signature mr-1.5"></i> Penomoran Kontrak</button>
+                <button type="button" onclick="switchTab('tab-spk')" id="btnTabSpk" class="px-3 py-1.5 rounded-lg text-sky-100 hover:text-white hover:bg-white/10 font-medium text-xs transition whitespace-nowrap"><i class="fas fa-file-invoice-dollar mr-1.5"></i> SPK Keuangan</button>
+                <button type="button" onclick="switchTab('tab-database')" id="btnTabDatabase" class="hidden px-3 py-1.5 rounded-lg text-sky-100 hover:text-white hover:bg-white/10 font-medium text-xs transition whitespace-nowrap"><i class="fas fa-database mr-1.5"></i> Data Base SIM</button>
+                <button type="button" onclick="switchTab('tab-setting')" id="btnTabSetting" class="hidden px-3 py-1.5 rounded-lg text-sky-100 hover:text-white hover:bg-white/10 font-medium text-xs transition whitespace-nowrap"><i class="fas fa-cog mr-1.5"></i> Pengaturan</button>
+
+                <button type="button" onclick="toggleDark()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-semibold transition whitespace-nowrap flex items-center gap-1.5 ml-1" aria-label="Ganti Tema">
+                    <i class="fas fa-sun text-[#fbbf24]" id="iconDark"></i>
+                    <span id="labelTemaNav" class="hidden sm:inline">Tema: Gelap</span>
+                </button>
+
+                <!-- Badge Identitas Pengguna di Pojok Kanan Atas -->
+                <button type="button" id="btnUserNavBadge" onclick="handleUserNavClick()" class="px-3 py-1.5 rounded-lg bg-[#092b5a]/90 hover:bg-[#072147] border border-white/25 text-white text-xs transition whitespace-nowrap flex items-center gap-2 ml-1 shadow-sm" title="Klik untuk verifikasi NIP atau keluar sesi">
+                    <span class="w-6 h-6 rounded-full bg-white/15 flex items-center justify-center text-[11px]"><i class="fas fa-user-tie"></i></span>
+                    <span class="text-left leading-tight">
+                        <span id="labelUserSIP" class="block font-bold text-[11px]">Masuk NIP</span>
+                        <span id="roleUserSIP" class="block text-[9px] text-sky-200">Akses Petugas</span>
+                    </span>
+                </button>
             </div>
         </div>
     </nav>
@@ -272,8 +286,8 @@
         <div id="tab-list" class="tab-content active">
             <div class="flex flex-col md:flex-row justify-between items-center mb-4 gap-3">
                 <div class="flex items-center gap-3">
-                    <div class="hidden sm:flex h-10 w-10 items-center justify-center rounded-xl bg-[#008ae6]/15 border border-[#00b4ff]/30 text-[#00b4ff]"><i class="fas fa-folder-open text-lg"></i></div>
-                    <div><p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#fbbf24]">Monitoring Pengadaan</p><h2 class="text-xl font-bold text-slate-800 dark:text-white">Daftar Paket <span class="text-[#008ae6] dark:text-[#00b4ff]">Pengadaan</span></h2><p class="text-xs text-slate-500 dark:text-slate-400">Pantau pengajuan, anggaran, penyedia, dan status dokumen setiap paket.</p></div>
+                    <div class="hidden sm:flex h-10 w-10 items-center justify-center rounded-xl bg-[#008ae6]/15 border border-[#00b4ff]/30 text-[#008ae6] dark:text-[#00b4ff]"><i class="fas fa-folder-open text-lg"></i></div>
+                    <div><p class="text-[10px] font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-[#fbbf24]">Monitoring Pengadaan</p><h2 class="text-xl font-bold text-slate-800 dark:text-white">Daftar Paket <span class="text-[#008ae6] dark:text-[#00b4ff]">Pengadaan</span></h2><p class="text-xs text-slate-500 dark:text-slate-400">Pantau pengajuan, anggaran, penyedia, dan status dokumen setiap paket.</p></div>
                 </div>
                 <div class="flex gap-2">
                     <button type="button" onclick="muatDataDariSpreadsheet()" class="bg-white dark:bg-[#0a1526] border border-slate-200 dark:border-white/15 text-[#008ae6] dark:text-[#00b4ff] px-3 py-1.5 rounded-lg font-semibold text-xs hover:bg-sky-50 dark:hover:border-[#00b4ff]/40 transition"><i class="fas fa-sync-alt mr-1"></i> Refresh Data</button>
@@ -575,169 +589,265 @@
         </div>
     </div>
 
-    <!-- ================= MODAL FORM PENGADAAN BARU / EDIT ================= -->
-    <div id="modalForm" class="modal-backdrop-custom hidden">
-        <div class="bg-white dark:bg-[#0a1526] w-full max-w-5xl rounded-2xl shadow-2xl border border-slate-200 dark:border-[#00b4ff]/25 overflow-hidden my-auto">
-            <div class="flex justify-between items-center px-6 py-3 bg-[#050b14] text-white border-b border-white/10">
-                <h3 class="text-sm font-bold text-[#00b4ff]" id="modalTitle">Form Pengajuan &amp; Pencatatan Pengadaan Baru</h3>
-                <button type="button" onclick="closeModalForm()" class="text-slate-400 hover:text-[#fbbf24] transition"><i class="fas fa-times text-lg"></i></button>
+    <!-- ================= MODAL FORM PENGADAAN BARU / EDIT (LAYOUT 2 KOLOM REFERENSI) ================= -->
+    <div id="modalForm" class="modal-backdrop-custom hidden px-3 sm:px-6">
+        <div class="bg-slate-50 dark:bg-[#0a1526] w-full max-w-6xl rounded-2xl shadow-2xl border border-slate-200 dark:border-[#00b4ff]/25 overflow-hidden my-auto flex flex-col max-h-[90vh]">
+
+            <!-- Top Bar Form -->
+            <div class="flex justify-between items-center px-6 py-3.5 bg-white dark:bg-[#050b14] border-b border-slate-200 dark:border-white/10 shrink-0">
+                <div class="flex items-center gap-3">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#008ae6] dark:bg-[#00b4ff]"></span>
+                    <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-slate-800 dark:text-white" id="modalTitle">FORM PENGAJUAN &amp; PENCATATAN PENGADAAN BARU</h3>
+                </div>
+                <button type="button" onclick="closeModalForm()" class="text-slate-400 hover:text-rose-500 dark:hover:text-[#fbbf24] transition w-8 h-8 rounded-lg flex items-center justify-center hover:bg-slate-100 dark:hover:bg-white/10"><i class="fas fa-times text-base"></i></button>
             </div>
 
-            <form id="formPengadaan" class="p-6 max-h-[75vh] overflow-y-auto custom-scroll text-xs">
-                <input type="hidden" id="editId">
+            <!-- Body 2 Kolom: Sidebar Kiri (Prosedur & Alur) + Kolom Kanan (Isian Form) -->
+            <div class="flex flex-col lg:flex-row flex-1 overflow-hidden">
 
-                <h4 class="text-[#008ae6] dark:text-[#00b4ff] font-bold border-b dark:border-white/10 pb-1 mb-3">1. Informasi Umum &amp; Waktu</h4>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+                <!-- SIDEBAR KIRI: Prosedur Pengajuan & Alur -->
+                <aside class="w-full lg:w-72 shrink-0 bg-white dark:bg-[#07101f] border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-white/10 p-5 flex flex-col justify-between overflow-y-auto custom-scroll">
                     <div>
-                        <label class="block font-semibold mb-1">Tim yang Mengajukan</label>
-                        <input type="text" id="tim" required class="w-full px-3 py-1.5 border rounded dark:bg-[#050b14] dark:border-white/15">
-                    </div>
-                    <div>
-                        <label class="block font-semibold mb-1">Tanggal Ajuan</label>
-                        <input type="date" id="tglAjuan" required class="w-full px-3 py-1.5 border rounded dark:bg-[#050b14] dark:border-white/15">
-                    </div>
-                    <div>
-                        <label class="block font-semibold mb-1">Nama Pekerjaan</label>
-                        <input type="text" id="namaPekerjaan" required class="w-full px-3 py-1.5 border rounded dark:bg-[#050b14] dark:border-white/15">
-                    </div>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-4">
-                    <div>
-                        <label class="block font-semibold mb-1">Review</label>
-                        <select id="review" class="w-full px-3 py-1.5 border rounded dark:bg-[#050b14] dark:border-white/15">
-                            <option value="Review PPK">Review PPK</option>
-                            <option value="Proses Pekerjaan">Proses Pekerjaan</option>
-                            <option value="Pending">Pending</option>
-                            <option value="Batal">Batal</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block font-semibold mb-1">Durasi Waktu</label>
-                        <input type="text" id="durasiWaktu" placeholder="Contoh: 30 Hari" class="w-full px-3 py-1.5 border rounded dark:bg-[#050b14] dark:border-white/15">
-                    </div>
-                    <div>
-                        <label class="block font-semibold mb-1">Link Dokumen Terkait / Keterangan</label>
-                        <input type="text" id="linkDokumen" placeholder="URL / Keterangan" class="w-full px-3 py-1.5 border rounded dark:bg-[#050b14] dark:border-white/15">
-                    </div>
-                    <div>
-                        <label class="block font-semibold mb-1">Tanggal Penyelesaian / Realisasi</label>
-                        <input type="date" id="tglPenyelesaian" title="Diisi setelah pekerjaan selesai; dipakai untuk laporan realisasi per periode." class="w-full px-3 py-1.5 border rounded dark:bg-[#050b14] dark:border-white/15">
-                    </div>
-                </div>
+                        <div class="mb-4">
+                            <h4 class="text-sm font-bold text-slate-800 dark:text-white">Prosedur Pengajuan &amp; Alur</h4>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Identity &amp; Step checklist</p>
+                        </div>
 
-                <h4 class="text-[#008ae6] dark:text-[#00b4ff] font-bold border-b dark:border-white/10 pb-1 mb-3">2. Personil Pengadaan</h4>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
-                    <div>
-                        <label class="block font-semibold mb-1">PPK</label>
-                        <select id="ppkSelect" class="w-full px-3 py-1.5 border rounded dark:bg-[#050b14] dark:border-white/15"></select>
-                    </div>
-                    <div>
-                        <label class="block font-semibold mb-1">Petugas Pengadaan</label>
-                        <select id="picSelect" class="w-full px-3 py-1.5 border rounded dark:bg-[#050b14] dark:border-white/15"></select>
-                    </div>
-                    <div>
-                        <label class="block font-semibold mb-1">Petugas POKMIL/PP</label>
-                        <select id="pokmilSelect" class="w-full px-3 py-1.5 border rounded dark:bg-[#050b14] dark:border-white/15"></select>
-                    </div>
-                </div>
+                        <!-- Progress Status Pill (Sinkron otomatis dengan pilihan Review) -->
+                        <div class="mb-5 p-3 rounded-xl bg-slate-50 dark:bg-[#0a1526] border border-slate-200 dark:border-white/10">
+                            <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Progress Usulan</span>
+                            <div id="formProgressBadge" class="w-full py-1.5 px-3 rounded-lg bg-[#22b8cf] text-white text-xs font-bold text-center shadow-sm">
+                                Review PPK
+                            </div>
+                        </div>
 
-                <h4 class="text-[#008ae6] dark:text-[#00b4ff] font-bold border-b dark:border-white/10 pb-1 mb-3">3. Klasifikasi, Metode &amp; Nilai Anggaran</h4>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
-                    <div>
-                        <label class="block font-semibold mb-1">Penetapan Barang/Jasa</label>
-                        <select id="penetapanSelect" class="w-full px-3 py-1.5 border rounded dark:bg-[#050b14] dark:border-white/15"></select>
-                    </div>
-                    <div>
-                        <label class="block font-semibold mb-1">Metode Pembayaran</label>
-                        <select id="metodeBayarSelect" class="w-full px-3 py-1.5 border rounded dark:bg-[#050b14] dark:border-white/15"></select>
-                    </div>
-                    <div>
-                        <label class="block font-semibold mb-1">Kode MAK</label>
-                        <input type="text" id="kodeMak" placeholder="Kode MAK..." class="w-full px-3 py-1.5 border rounded dark:bg-[#050b14] dark:border-white/15">
-                    </div>
-                </div>
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
-                    <div>
-                        <label class="block font-semibold mb-1">Nilai PAGU DIPA (Rp)</label>
-                        <input type="number" id="nilaiPagu" value="0" class="w-full px-3 py-1.5 border rounded dark:bg-[#050b14] dark:border-white/15">
-                    </div>
-                    <div>
-                        <label class="block font-semibold mb-1">Pagu Kontrak (Rp)</label>
-                        <input type="number" id="paguKontrak" value="0" class="w-full px-3 py-1.5 border rounded dark:bg-[#050b14] dark:border-white/15">
-                    </div>
-                    <div>
-                        <label class="block font-semibold mb-1">HPS Kontrak (Rp)</label>
-                        <input type="number" id="hpsKontrak" value="0" class="w-full px-3 py-1.5 border rounded dark:bg-[#050b14] dark:border-white/15">
-                    </div>
-                    <div>
-                        <label class="block font-semibold mb-1">Nilai Kontrak (Rp)</label>
-                        <input type="number" id="nilaiKontrak" value="0" class="w-full px-3 py-1.5 border rounded dark:bg-[#050b14] dark:border-white/15">
-                    </div>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
-                    <div>
-                        <label class="block font-semibold mb-1">Metode Pekerjaan</label>
-                        <select id="metodePekerjaanSelect" class="w-full px-3 py-1.5 border rounded dark:bg-[#050b14] dark:border-white/15"></select>
-                    </div>
-                    <div>
-                        <label class="block font-semibold mb-1">Jenis Belanja</label>
-                        <select id="jenisBelanjaSelect" class="w-full px-3 py-1.5 border rounded dark:bg-[#050b14] dark:border-white/15"></select>
-                    </div>
-                </div>
+                        <!-- Checklist 5 Langkah -->
+                        <nav class="space-y-1.5" aria-label="Checklist Langkah Pengadaan">
+                            <button type="button" onclick="scrollToFormSection('sec-step-1', 1)" id="stepNav-1" class="step-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-xs font-semibold bg-sky-50 text-[#0d47a1] dark:bg-[#008ae6]/15 dark:text-[#00b4ff] border border-sky-200 dark:border-[#00b4ff]/30 transition">
+                                <span id="stepBadge-1" class="w-6 h-6 rounded-full bg-[#1565c0] dark:bg-[#00b4ff] text-white dark:text-[#050b14] text-[11px] font-bold flex items-center justify-center shrink-0">1</span>
+                                <span class="leading-snug">Informasi Umum &amp; Waktu</span>
+                            </button>
 
-                <h4 class="text-[#008ae6] dark:text-[#00b4ff] font-bold border-b dark:border-white/10 pb-1 mb-3">4. Kontrak, Penyedia &amp; Status Dokumen</h4>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
-                    <div>
-                        <label class="block font-semibold mb-1">Dokumen Kontrak</label>
-                        <select id="bentukKontrakSelect" class="w-full px-3 py-1.5 border rounded dark:bg-[#050b14] dark:border-white/15"></select>
-                    </div>
-                    <div>
-                        <label class="block font-semibold mb-1">Status Dokumen</label>
-                        <select id="statusDokumenSelect" class="w-full px-3 py-1.5 border rounded dark:bg-[#050b14] dark:border-white/15"></select>
-                    </div>
-                    <div>
-                        <label class="block font-semibold mb-1">Nomor Kontrak (SPK)</label>
-                        <input type="text" id="noKontrak" placeholder="Nomor SPK..." class="w-full px-3 py-1.5 border rounded dark:bg-[#050b14] dark:border-white/15">
-                    </div>
-                </div>
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
-                    <div>
-                        <label class="block font-semibold mb-1">Tanggal SPK</label>
-                        <input type="date" id="tglKontrak" class="w-full px-3 py-1.5 border rounded dark:bg-[#050b14] dark:border-white/15">
-                    </div>
-                    <div>
-                        <label class="block font-semibold mb-1">Nilai Sesuai Dok. (Rp)</label>
-                        <input type="number" id="nilaiSesuaiDok" value="0" class="w-full px-3 py-1.5 border rounded dark:bg-[#050b14] dark:border-white/15">
-                    </div>
-                    <div>
-                        <label class="block font-semibold mb-1">Nilai Addendum (Rp)</label>
-                        <input type="number" id="nilaiAddendum" value="0" class="w-full px-3 py-1.5 border rounded dark:bg-[#050b14] dark:border-white/15">
-                    </div>
-                    <div>
-                        <label class="block font-semibold mb-1">Nama Penyedia</label>
-                        <input type="text" id="namaPenyedia" placeholder="Nama Penyedia..." class="w-full px-3 py-1.5 border rounded dark:bg-[#050b14] dark:border-white/15">
-                    </div>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
-                    <div>
-                        <label class="block font-semibold mb-1">Link Scan Dokumen Kontrak</label>
-                        <input type="text" id="linkScan" placeholder="URL Drive scan..." class="w-full px-3 py-1.5 border rounded dark:bg-[#050b14] dark:border-white/15">
-                    </div>
-                    <div>
-                        <label class="block font-semibold mb-1">Pencatatan di SPSE</label>
-                        <select id="spse" class="w-full px-3 py-1.5 border rounded dark:bg-[#050b14] dark:border-white/15">
-                            <option value="Belum Tercatat">Belum Tercatat</option>
-                            <option value="Sudah Draf">Sudah Draf</option>
-                            <option value="Paket Selesai">Paket Selesai</option>
-                        </select>
-                    </div>
-                </div>
+                            <button type="button" onclick="scrollToFormSection('sec-step-2', 2)" id="stepNav-2" class="step-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 border border-transparent transition">
+                                <span id="stepBadge-2" class="w-6 h-6 rounded-full bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-300 text-[11px] font-bold flex items-center justify-center shrink-0">2</span>
+                                <span class="leading-snug">Personil Pengadaan</span>
+                            </button>
 
-                <div class="flex justify-end gap-2 border-t dark:border-white/10 pt-3">
-                    <button type="button" onclick="closeModalForm()" class="px-4 py-1.5 border dark:border-white/15 rounded font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-[#050b14] dark:text-slate-200">Batal</button>
-                    <button type="submit" id="btnSimpanForm" class="btn-primary-brand px-5 py-1.5 rounded font-bold">Simpan Data</button>
-                </div>
-            </form>
+                            <button type="button" onclick="scrollToFormSection('sec-step-3', 3)" id="stepNav-3" class="step-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 border border-transparent transition">
+                                <span id="stepBadge-3" class="w-6 h-6 rounded-full bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-300 text-[11px] font-bold flex items-center justify-center shrink-0">3</span>
+                                <span class="leading-snug">Klasifikasi, Metode &amp; Nilai Anggaran</span>
+                            </button>
+
+                            <button type="button" onclick="scrollToFormSection('sec-step-4', 4)" id="stepNav-4" class="step-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 border border-transparent transition">
+                                <span id="stepBadge-4" class="w-6 h-6 rounded-full bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-300 text-[11px] font-bold flex items-center justify-center shrink-0">4</span>
+                                <span class="leading-snug">Kontrak, Penyedia &amp; Status Dokumen</span>
+                            </button>
+
+                            <button type="button" onclick="scrollToFormSection('sec-step-5', 5)" id="stepNav-5" class="step-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 border border-transparent transition">
+                                <span id="stepBadge-5" class="w-6 h-6 rounded-full bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-300 text-[11px] font-bold flex items-center justify-center shrink-0">5</span>
+                                <span class="leading-snug">Data Penyedia &amp; Pembayaran</span>
+                            </button>
+                        </nav>
+                    </div>
+
+                    <div class="hidden lg:block mt-6 pt-4 border-t border-slate-200 dark:border-white/10 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                        <i class="fas fa-circle-info text-[#008ae6] dark:text-[#00b4ff] mr-1"></i>
+                        Klik nomor langkah di atas untuk lompat langsung ke bagian isian yang dituju.
+                    </div>
+                </aside>
+
+                <!-- PANEL KANAN: Form Isian Terstruktur -->
+                <form id="formPengadaan" class="flex-1 p-5 sm:p-6 overflow-y-auto custom-scroll text-xs space-y-5 bg-slate-50/70 dark:bg-[#0a1526]">
+                    <input type="hidden" id="editId">
+
+                    <!-- CARD 1: Informasi Umum & Waktu -->
+                    <section id="sec-step-1" class="bg-white dark:bg-[#050b14]/80 rounded-xl border border-slate-200 dark:border-white/10 p-4 sm:p-5 shadow-sm">
+                        <h4 class="text-slate-800 dark:text-[#00b4ff] font-bold text-xs sm:text-sm border-b border-slate-200 dark:border-white/10 pb-2.5 mb-4">1. Informasi Umum &amp; Waktu</h4>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-3.5">
+                            <div>
+                                <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Tim yang Mengajukan <span class="text-rose-500">*</span></label>
+                                <input type="text" id="tim" required placeholder="Contoh: Tim Pelatihan Guru" class="w-full px-3 py-2 border border-slate-300 dark:border-white/15 rounded-lg bg-white dark:bg-[#0a1526] focus:outline-none focus:border-[#008ae6] dark:focus:border-[#00b4ff]">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Tanggal Ajuan <span class="text-rose-500">*</span></label>
+                                <input type="date" id="tglAjuan" required class="w-full px-3 py-2 border border-slate-300 dark:border-white/15 rounded-lg bg-white dark:bg-[#0a1526] focus:outline-none focus:border-[#008ae6] dark:focus:border-[#00b4ff]">
+                            </div>
+                        </div>
+
+                        <div class="mb-3.5">
+                            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Nama Paket / Pekerjaan <span class="text-rose-500">*</span></label>
+                            <textarea id="namaPekerjaan" rows="2" required placeholder="Tuliskan nama lengkap paket pengadaan..." class="w-full px-3 py-2 border border-slate-300 dark:border-white/15 rounded-lg bg-white dark:bg-[#0a1526] focus:outline-none focus:border-[#008ae6] dark:focus:border-[#00b4ff]"></textarea>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+                            <div>
+                                <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Review</label>
+                                <select id="review" onchange="perbaruiStatusFormSidebar()" class="w-full px-3 py-2 border border-slate-300 dark:border-white/15 rounded-lg bg-white dark:bg-[#0a1526] focus:outline-none focus:border-[#008ae6] dark:focus:border-[#00b4ff]">
+                                    <option value="Review PPK">Review PPK</option>
+                                    <option value="Proses Pekerjaan">Proses Pekerjaan</option>
+                                    <option value="Pending">Pending</option>
+                                    <option value="Batal">Batal</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Durasi Waktu</label>
+                                <input type="text" id="durasiWaktu" placeholder="Contoh: 30 Hari" class="w-full px-3 py-2 border border-slate-300 dark:border-white/15 rounded-lg bg-white dark:bg-[#0a1526] focus:outline-none focus:border-[#008ae6] dark:focus:border-[#00b4ff]">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Link Dokumen</label>
+                                <input type="text" id="linkDokumen" placeholder="URL / Keterangan" class="w-full px-3 py-2 border border-slate-300 dark:border-white/15 rounded-lg bg-white dark:bg-[#0a1526] focus:outline-none focus:border-[#008ae6] dark:focus:border-[#00b4ff]">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Tanggal Penyelesaian</label>
+                                <input type="date" id="tglPenyelesaian" title="Diisi setelah pekerjaan selesai; dipakai untuk laporan realisasi per periode." class="w-full px-3 py-2 border border-slate-300 dark:border-white/15 rounded-lg bg-white dark:bg-[#0a1526] focus:outline-none focus:border-[#008ae6] dark:focus:border-[#00b4ff]">
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- CARD 2: Personil Pengadaan -->
+                    <section id="sec-step-2" class="bg-white dark:bg-[#050b14]/80 rounded-xl border border-slate-200 dark:border-white/10 p-4 sm:p-5 shadow-sm">
+                        <h4 class="text-slate-800 dark:text-[#00b4ff] font-bold text-xs sm:text-sm border-b border-slate-200 dark:border-white/10 pb-2.5 mb-4">2. Personil Pengadaan</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                            <div>
+                                <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">PPK</label>
+                                <select id="ppkSelect" class="w-full px-3 py-2 border border-slate-300 dark:border-white/15 rounded-lg bg-white dark:bg-[#0a1526] focus:outline-none focus:border-[#008ae6] dark:focus:border-[#00b4ff]"></select>
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Petugas Pengadaan</label>
+                                <select id="picSelect" class="w-full px-3 py-2 border border-slate-300 dark:border-white/15 rounded-lg bg-white dark:bg-[#0a1526] focus:outline-none focus:border-[#008ae6] dark:focus:border-[#00b4ff]"></select>
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Petugas POKMIL/PP</label>
+                                <select id="pokmilSelect" class="w-full px-3 py-2 border border-slate-300 dark:border-white/15 rounded-lg bg-white dark:bg-[#0a1526] focus:outline-none focus:border-[#008ae6] dark:focus:border-[#00b4ff]"></select>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- CARD 3: Klasifikasi, Metode & Nilai Anggaran -->
+                    <section id="sec-step-3" class="bg-white dark:bg-[#050b14]/80 rounded-xl border border-slate-200 dark:border-white/10 p-4 sm:p-5 shadow-sm">
+                        <h4 class="text-slate-800 dark:text-[#00b4ff] font-bold text-xs sm:text-sm border-b border-slate-200 dark:border-white/10 pb-2.5 mb-4">3. Klasifikasi, Metode &amp; Nilai Anggaran</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 mb-3.5">
+                            <div>
+                                <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Penetapan</label>
+                                <select id="penetapanSelect" class="w-full px-3 py-2 border border-slate-300 dark:border-white/15 rounded-lg bg-white dark:bg-[#0a1526] focus:outline-none focus:border-[#008ae6] dark:focus:border-[#00b4ff]"></select>
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Metode Pembayaran</label>
+                                <select id="metodeBayarSelect" class="w-full px-3 py-2 border border-slate-300 dark:border-white/15 rounded-lg bg-white dark:bg-[#0a1526] focus:outline-none focus:border-[#008ae6] dark:focus:border-[#00b4ff]"></select>
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Kode MAK</label>
+                                <input type="text" id="kodeMak" placeholder="Contoh: 524111" class="w-full px-3 py-2 border border-slate-300 dark:border-white/15 rounded-lg bg-white dark:bg-[#0a1526] focus:outline-none focus:border-[#008ae6] dark:focus:border-[#00b4ff]">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5 mb-3.5">
+                            <div>
+                                <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Nilai PAGU DIPA (Rp)</label>
+                                <input type="number" id="nilaiPagu" value="0" class="w-full px-3 py-2 border border-slate-300 dark:border-white/15 rounded-lg bg-white dark:bg-[#0a1526] focus:outline-none focus:border-[#008ae6] dark:focus:border-[#00b4ff]">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Pagu Kontrak (Rp)</label>
+                                <input type="number" id="paguKontrak" value="0" class="w-full px-3 py-2 border border-slate-300 dark:border-white/15 rounded-lg bg-white dark:bg-[#0a1526] focus:outline-none focus:border-[#008ae6] dark:focus:border-[#00b4ff]">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">HPS Kontrak (Rp)</label>
+                                <input type="number" id="hpsKontrak" value="0" class="w-full px-3 py-2 border border-slate-300 dark:border-white/15 rounded-lg bg-white dark:bg-[#0a1526] focus:outline-none focus:border-[#008ae6] dark:focus:border-[#00b4ff]">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Nilai Kontrak (Rp)</label>
+                                <input type="number" id="nilaiKontrak" value="0" class="w-full px-3 py-2 border border-slate-300 dark:border-white/15 rounded-lg bg-white dark:bg-[#0a1526] focus:outline-none focus:border-[#008ae6] dark:focus:border-[#00b4ff]">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                            <div>
+                                <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Metode Pekerjaan</label>
+                                <select id="metodePekerjaanSelect" class="w-full px-3 py-2 border border-slate-300 dark:border-white/15 rounded-lg bg-white dark:bg-[#0a1526] focus:outline-none focus:border-[#008ae6] dark:focus:border-[#00b4ff]"></select>
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Jenis Belanja</label>
+                                <select id="jenisBelanjaSelect" class="w-full px-3 py-2 border border-slate-300 dark:border-white/15 rounded-lg bg-white dark:bg-[#0a1526] focus:outline-none focus:border-[#008ae6] dark:focus:border-[#00b4ff]"></select>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- CARD 4: Kontrak, Penyedia & Status Dokumen -->
+                    <section id="sec-step-4" class="bg-white dark:bg-[#050b14]/80 rounded-xl border border-slate-200 dark:border-white/10 p-4 sm:p-5 shadow-sm">
+                        <h4 class="text-slate-800 dark:text-[#00b4ff] font-bold text-xs sm:text-sm border-b border-slate-200 dark:border-white/10 pb-2.5 mb-4">4. Kontrak, Penyedia &amp; Status Dokumen</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 mb-3.5">
+                            <div>
+                                <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Penyedia Jasa / Nama Penyedia</label>
+                                <input type="text" id="namaPenyedia" oninput="sinkronNamaPenyediaForm(this.value)" placeholder="Contoh: PT. Grand Hotel Bandung" class="w-full px-3 py-2 border border-slate-300 dark:border-white/15 rounded-lg bg-white dark:bg-[#0a1526] focus:outline-none focus:border-[#008ae6] dark:focus:border-[#00b4ff]">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Status Dokumen</label>
+                                <select id="statusDokumenSelect" class="w-full px-3 py-2 border border-slate-300 dark:border-white/15 rounded-lg bg-white dark:bg-[#0a1526] focus:outline-none focus:border-[#008ae6] dark:focus:border-[#00b4ff]"></select>
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Pencatatan di SPSE</label>
+                                <select id="spse" class="w-full px-3 py-2 border border-slate-300 dark:border-white/15 rounded-lg bg-white dark:bg-[#0a1526] focus:outline-none focus:border-[#008ae6] dark:focus:border-[#00b4ff]">
+                                    <option value="Belum Tercatat">Belum Tercatat</option>
+                                    <option value="Sudah Draf">Sudah Draf</option>
+                                    <option value="Paket Selesai">Paket Selesai</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 mb-3.5">
+                            <div>
+                                <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Dokumen Kontrak</label>
+                                <select id="bentukKontrakSelect" class="w-full px-3 py-2 border border-slate-300 dark:border-white/15 rounded-lg bg-white dark:bg-[#0a1526] focus:outline-none focus:border-[#008ae6] dark:focus:border-[#00b4ff]"></select>
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Nomor Kontrak (SPK)</label>
+                                <input type="text" id="noKontrak" placeholder="Nomor SPK..." class="w-full px-3 py-2 border border-slate-300 dark:border-white/15 rounded-lg bg-white dark:bg-[#0a1526] focus:outline-none focus:border-[#008ae6] dark:focus:border-[#00b4ff]">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Tanggal SPK</label>
+                                <input type="date" id="tglKontrak" class="w-full px-3 py-2 border border-slate-300 dark:border-white/15 rounded-lg bg-white dark:bg-[#0a1526] focus:outline-none focus:border-[#008ae6] dark:focus:border-[#00b4ff]">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                            <div>
+                                <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Nilai Sesuai Dok. (Rp)</label>
+                                <input type="number" id="nilaiSesuaiDok" value="0" class="w-full px-3 py-2 border border-slate-300 dark:border-white/15 rounded-lg bg-white dark:bg-[#0a1526] focus:outline-none focus:border-[#008ae6] dark:focus:border-[#00b4ff]">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Nilai Addendum (Rp)</label>
+                                <input type="number" id="nilaiAddendum" value="0" class="w-full px-3 py-2 border border-slate-300 dark:border-white/15 rounded-lg bg-white dark:bg-[#0a1526] focus:outline-none focus:border-[#008ae6] dark:focus:border-[#00b4ff]">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Link Scan Dokumen Kontrak</label>
+                                <input type="text" id="linkScan" placeholder="URL Drive scan..." class="w-full px-3 py-2 border border-slate-300 dark:border-white/15 rounded-lg bg-white dark:bg-[#0a1526] focus:outline-none focus:border-[#008ae6] dark:focus:border-[#00b4ff]">
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- CARD 5: Data Penyedia & Pembayaran (Step 5 Checklist) -->
+                    <section id="sec-step-5" class="bg-white dark:bg-[#050b14]/80 rounded-xl border border-slate-200 dark:border-white/10 p-4 sm:p-5 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-white/10 pb-2.5 mb-3">
+                            <div>
+                                <h4 class="text-slate-800 dark:text-[#00b4ff] font-bold text-xs sm:text-sm">5. Data Penyedia &amp; Pembayaran</h4>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Kelengkapan alamat, NPWP, dan rekening bank penyedia untuk Ringkasan Pembayaran.</p>
+                            </div>
+                            <button type="button" onclick="bukaProfilPenyediaDariForm()" class="px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-[#008ae6] dark:bg-[#00b4ff]/15 dark:text-[#00b4ff] border border-sky-200 dark:border-[#00b4ff]/30 text-[11px] font-bold transition">
+                                <i class="fas fa-building mr-1"></i> Kelola Profil Rekening Penyedia
+                            </button>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-[#0a1526] px-3 py-2 rounded-lg border border-slate-200 dark:border-white/10">
+                            <span>Penyedia Terpilih: <strong id="ringkasanPenyediaStep5" class="text-slate-800 dark:text-white">-</strong></span>
+                            <span class="text-slate-400">Tersinkron ke sheet Data Penyedia</span>
+                        </div>
+                    </section>
+
+                    <!-- Footer Tombol Simpan / Batal -->
+                    <div class="sticky bottom-0 flex justify-end gap-2.5 border-t border-slate-200 dark:border-white/10 pt-3.5 pb-1 bg-slate-50/95 dark:bg-[#0a1526]/95 backdrop-blur-sm">
+                        <button type="button" onclick="closeModalForm()" class="px-4 py-2 border border-slate-300 dark:border-white/15 rounded-xl font-bold bg-white hover:bg-slate-100 text-slate-700 dark:bg-[#050b14] dark:text-slate-200 transition">Batal</button>
+                        <button type="submit" id="btnSimpanForm" class="btn-primary-brand px-6 py-2 rounded-xl font-bold"><i class="fas fa-save mr-1.5"></i> Simpan Data</button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
 
@@ -1024,6 +1134,8 @@
 
     <!-- LOGIKA JAVASCRIPT UTAMA -->
     <script>
+        const IS_SANDBOX_PREVIEW = window.location.protocol === 'blob:' || window.location.hostname.includes('scf.usercontent.goog');
+
         let masterData = {
             ppk: ["Rohimat", "Anne Greanne B. Sagita", "Ahmad Djunaidi"],
             pic: ["Ade Ahmad", "Surya Tanra", "Heru Sutomo", "Erwin Risky", "Shodiq Ridwanu", "Agnia Hadini", "Resa Hilmawati", "Nuzul", "Suha Syaila"],
@@ -1039,25 +1151,53 @@
         let dataPengadaan = [];
         let dataSpkKeuangan = [];
         let dataPengadaanSebelumEdit = null;
+        let sandboxSuppliers = [
+            {
+                'Nama Penyedia': 'PT. Grand Hotel Bandung',
+                'Alamat': 'Jl. Asia Afrika No. 112, Kota Bandung',
+                'Kode Pos': '40261',
+                'Telepon': '022-4201234',
+                'Email': 'reservasi@grandhotelbandung.co.id',
+                'NPWP': '01.234.567.8-423.000',
+                'Nama Bank': 'Bank Mandiri',
+                'Atas Nama Rekening': 'PT. Grand Hotel Bandung',
+                'Nomor Rekening': '1300012345678'
+            }
+        ];
 
         const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzKe6CY3HZwIWhJwFejzhJTJFdla04gLMZzMSz8yGf5aBobl-CMqcG5LP6V8NodQcL-DA/exec";
         let currentUser = null;
         try { currentUser = JSON.parse(sessionStorage.getItem('sipUser') || 'null'); } catch (_) {}
+        if (!currentUser && IS_SANDBOX_PREVIEW) {
+            currentUser = { nip: '199503282022031011', nama: 'Shodiq Ridwanu', peran: 'PTP Ahli Pertama' };
+        }
         let loginNipResolver = null;
 
         function perbaruiMenuPengguna() {
-            const button = document.getElementById('btnLogoutSIP');
             const label = document.getElementById('labelUserSIP');
-            if (!button || !label) return;
-            if (currentUser && currentUser.nip) {
-                button.classList.remove('hidden');
-                label.innerText = `${currentUser.nama || 'Pengguna'} · Keluar`;
-                button.title = `${currentUser.nama || ''} (${currentUser.peran || ''})`;
-            } else {
-                button.classList.add('hidden');
+            const roleLabel = document.getElementById('roleUserSIP');
+            const badgeBtn = document.getElementById('btnUserNavBadge');
+            if (label && roleLabel) {
+                if (currentUser && currentUser.nip) {
+                    label.innerText = currentUser.nama || 'Pengguna';
+                    roleLabel.innerText = IS_SANDBOX_PREVIEW ? (currentUser.peran || 'PTP Ahli Pertama') : `${currentUser.peran || 'Petugas'} · Keluar`;
+                    if (badgeBtn) badgeBtn.title = `Login sebagai ${currentUser.nama} (${currentUser.peran}). Klik untuk keluar.`;
+                } else {
+                    label.innerText = 'Masuk NIP';
+                    roleLabel.innerText = 'Akses Petugas';
+                    if (badgeBtn) badgeBtn.title = 'Klik untuk verifikasi akses NIP';
+                }
             }
             const settingButton = document.getElementById('btnTabSetting');
-            if (settingButton) settingButton.classList.toggle('hidden', !currentUser || !/^admin$/i.test(String(currentUser.peran || '').trim()));
+            if (settingButton) settingButton.classList.toggle('hidden', !currentUser || !/^(admin|ptp ahli pertama)$/i.test(String(currentUser.peran || '').trim()));
+        }
+
+        function handleUserNavClick() {
+            if (currentUser && currentUser.nip) {
+                logoutSIP();
+            } else {
+                pastikanLogin().catch(() => {});
+            }
         }
 
         function pastikanLogin() {
@@ -1084,6 +1224,18 @@
             button.disabled = true;
             button.innerHTML = "<i class='fas fa-spinner fa-spin mr-1.5'></i> Memeriksa...";
             errorBox.classList.add('hidden');
+            if (IS_SANDBOX_PREVIEW) {
+                currentUser = { nip, nama: 'Shodiq Ridwanu', peran: 'PTP Ahli Pertama' };
+                perbaruiMenuPengguna();
+                document.getElementById('loginModal').classList.add('hidden');
+                document.getElementById('loginModal').classList.remove('flex');
+                if (loginNipResolver) loginNipResolver.resolve(currentUser);
+                loginNipResolver = null;
+                button.disabled = false;
+                button.innerHTML = "<i class='fas fa-arrow-right-to-bracket mr-1.5'></i> Lanjutkan";
+                showToast(`Mode Preview: Akses diberikan untuk ${currentUser.nama}`);
+                return;
+            }
             try {
                 const response = await fetch(`${WEB_APP_URL}?authNip=${encodeURIComponent(nip)}&_=${Date.now()}`);
                 const result = await response.json();
@@ -1186,7 +1338,7 @@
                 try { await tarikDataTerbaruPenomoran(); }
                 catch (err) { showToast(err.message || 'Tidak dapat memuat data penomoran.', 'error'); return; }
             }
-            if (tabId === 'tab-setting') {
+            if (tabId === 'tab-setting' && !IS_SANDBOX_PREVIEW) {
                 try {
                     const user = await pastikanLogin();
                     const check = await fetch(`${WEB_APP_URL}?authNip=${encodeURIComponent(user.nip)}&_=${Date.now()}`).then(r => r.json());
@@ -1212,8 +1364,8 @@
             btns.forEach(bId => {
                 const btn = document.getElementById(bId);
                 if (btn) {
-                    const keepHidden = (bId === 'btnTabSetting' && (!currentUser || !/^admin$/i.test(String(currentUser.peran || '').trim()))) || bId === 'btnTabDatabase';
-                    btn.className = `${keepHidden ? 'hidden ' : ''}px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 font-medium text-xs sm:text-sm transition whitespace-nowrap`;
+                    const keepHidden = (bId === 'btnTabSetting' && (!currentUser || !/^(admin|ptp ahli pertama)$/i.test(String(currentUser.peran || '').trim()))) || bId === 'btnTabDatabase';
+                    btn.className = `${keepHidden ? 'hidden ' : ''}px-3 py-1.5 rounded-lg text-sky-100 hover:text-white hover:bg-white/10 font-medium text-xs transition whitespace-nowrap`;
                 }
             });
 
@@ -1229,7 +1381,7 @@
             if (activeMap[tabId]) {
                 const activeBtn = document.getElementById(activeMap[tabId]);
                 if (activeBtn) {
-                    activeBtn.className = "px-3 py-1.5 rounded-lg bg-[#008ae6]/25 text-white border border-[#00b4ff]/40 font-bold text-xs sm:text-sm transition whitespace-nowrap shadow-sm";
+                    activeBtn.className = "px-3 py-1.5 rounded-lg bg-white/20 text-white border border-white/30 font-bold text-xs transition whitespace-nowrap shadow-sm";
                 }
             }
         }
@@ -1238,7 +1390,9 @@
             document.documentElement.classList.toggle('dark');
             const isDark = document.documentElement.classList.contains('dark');
             try { localStorage.setItem('theme', isDark ? 'dark' : 'light'); } catch (_) {}
-            document.getElementById('iconDark').className = isDark ? "fas fa-sun" : "fas fa-moon";
+            document.getElementById('iconDark').className = isDark ? "fas fa-sun text-[#fbbf24]" : "fas fa-moon text-[#fbbf24]";
+            const labelEl = document.getElementById('labelTemaNav');
+            if (labelEl) labelEl.innerText = isDark ? "Tema: Gelap" : "Tema: Terang";
         }
 
         function showToast(msg, type = 'success') {
@@ -1259,6 +1413,96 @@
         function formatRupiah(angka) {
             return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(angka || 0);
         }
+
+        // ================= KONTROL SIDEBAR CHECKLIST FORM =================
+        function scrollToFormSection(sectionId, stepNum) {
+            const target = document.getElementById(sectionId);
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            for (let i = 1; i <= 5; i++) {
+                const navBtn = document.getElementById(`stepNav-${i}`);
+                if (!navBtn) continue;
+                if (i === stepNum) {
+                    navBtn.className = "step-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-xs font-semibold bg-sky-50 text-[#0d47a1] dark:bg-[#008ae6]/15 dark:text-[#00b4ff] border border-sky-200 dark:border-[#00b4ff]/30 transition";
+                } else {
+                    navBtn.className = "step-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 border border-transparent transition";
+                }
+            }
+        }
+
+        function perbaruiStatusFormSidebar() {
+            const reviewVal = document.getElementById('review')?.value || 'Review PPK';
+            const badge = document.getElementById('formProgressBadge');
+            if (badge) {
+                badge.innerText = reviewVal;
+                let bgClass = 'bg-[#22b8cf] text-white';
+                if (reviewVal === 'Proses Pekerjaan') bgClass = 'bg-[#008ae6] text-white';
+                else if (reviewVal === 'Pending') bgClass = 'bg-amber-500 text-white';
+                else if (reviewVal === 'Batal') bgClass = 'bg-rose-600 text-white';
+                badge.className = `w-full py-1.5 px-3 rounded-lg text-xs font-bold text-center shadow-sm transition ${bgClass}`;
+            }
+
+            const checks = [
+                Boolean(document.getElementById('tim')?.value.trim() && document.getElementById('namaPekerjaan')?.value.trim()),
+                Boolean(document.getElementById('ppkSelect')?.value || document.getElementById('picSelect')?.value),
+                Boolean(document.getElementById('penetapanSelect')?.value || Number(document.getElementById('nilaiKontrak')?.value) > 0),
+                Boolean(document.getElementById('namaPenyedia')?.value.trim() || document.getElementById('noKontrak')?.value.trim()),
+                Boolean(document.getElementById('namaPenyedia')?.value.trim())
+            ];
+
+            checks.forEach((done, idx) => {
+                const badgeEl = document.getElementById(`stepBadge-${idx + 1}`);
+                if (!badgeEl) return;
+                if (done) {
+                    badgeEl.className = "w-6 h-6 rounded-full bg-emerald-500 text-white text-[11px] font-bold flex items-center justify-center shrink-0";
+                    badgeEl.innerHTML = '<i class="fas fa-check text-[10px]"></i>';
+                } else {
+                    badgeEl.className = idx === 0
+                        ? "w-6 h-6 rounded-full bg-[#1565c0] dark:bg-[#00b4ff] text-white dark:text-[#050b14] text-[11px] font-bold flex items-center justify-center shrink-0"
+                        : "w-6 h-6 rounded-full bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-300 text-[11px] font-bold flex items-center justify-center shrink-0";
+                    badgeEl.innerText = String(idx + 1);
+                }
+            });
+        }
+
+        function sinkronNamaPenyediaForm(val) {
+            const label = document.getElementById('ringkasanPenyediaStep5');
+            if (label) label.innerText = val && val.trim() ? val.trim() : '-';
+            perbaruiStatusFormSidebar();
+        }
+
+        async function bukaProfilPenyediaDariForm() {
+            const namaPenyedia = document.getElementById('namaPenyedia').value.trim();
+            if (!namaPenyedia) {
+                showToast('Isi Nama Penyedia terlebih dahulu pada Langkah 4.', 'error');
+                scrollToFormSection('sec-step-4', 4);
+                document.getElementById('namaPenyedia').focus();
+                return;
+            }
+            if (IS_SANDBOX_PREVIEW) {
+                const norm = v => String(v || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('id');
+                supplierRingkasanCetak = sandboxSuppliers.find(v => norm(v['Nama Penyedia']) === norm(namaPenyedia)) || null;
+                pekerjaanRingkasanCetak = { namaPenyedia };
+                bukaFormDataPenyedia();
+                return;
+            }
+            try {
+                const user = await pastikanLogin();
+                const response = await fetch(`${WEB_APP_URL}?suppliersNip=${encodeURIComponent(user.nip)}&_=${Date.now()}`).then(r => r.json());
+                if (response.status !== 'success') throw new Error(response.message || 'Data penyedia tidak dapat dimuat.');
+                semuaPenyediaRingkasan = response.suppliers || [];
+                const norm = v => String(v || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('id');
+                supplierRingkasanCetak = semuaPenyediaRingkasan.find(v => norm(v['Nama Penyedia']) === norm(namaPenyedia)) || null;
+                pekerjaanRingkasanCetak = { namaPenyedia };
+                bukaFormDataPenyedia();
+            } catch (err) {
+                showToast(err.message || 'Tidak dapat membuka profil penyedia.', 'error');
+            }
+        }
+
+        document.getElementById('formPengadaan')?.addEventListener('input', perbaruiStatusFormSidebar);
+        document.getElementById('formPengadaan')?.addEventListener('change', perbaruiStatusFormSidebar);
 
         // ================= PESAN TUNGGU JENAKA =================
         const LOADING_QUOTES = [
@@ -1313,14 +1557,14 @@
             if (!badge) return;
 
             window.addEventListener('online', () => {
-                badge.className = "inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+                badge.className = "inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30";
                 badge.innerHTML = '<span class="w-1.5 h-1.5 mr-1.5 bg-emerald-400 rounded-full animate-pulse"></span> Online';
                 showToast("Koneksi internet terhubung kembali!", "success");
                 closeOfflineGameModal();
             });
 
             window.addEventListener('offline', () => {
-                badge.className = "inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30";
+                badge.className = "inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/20 text-rose-200 border border-rose-400/30";
                 badge.innerHTML = '<span class="w-1.5 h-1.5 mr-1.5 bg-rose-400 rounded-full"></span> Offline';
                 showToast("Koneksi terputus! Game Kejar SPK dibuka.", "error");
                 openOfflineGameModal();
@@ -1351,6 +1595,7 @@
         }
 
         function openOfflineGameModal() {
+            if (IS_SANDBOX_PREVIEW) return;
             const modal = document.getElementById('modalOfflineGame');
             const overlay = document.getElementById('spkGameOverlayText');
             if (!modal) return;
@@ -1459,7 +1704,6 @@
             ctx.lineTo(500, 136);
             ctx.stroke();
 
-            // Kurir Pengadaan
             ctx.fillStyle = '#00b4ff';
             ctx.fillRect(spkRunner.x, spkRunner.y + 8, spkRunner.width, spkRunner.height - 8);
             ctx.fillStyle = '#f8fafc';
@@ -1467,7 +1711,6 @@
             ctx.fillStyle = '#050b14';
             ctx.fillRect(spkRunner.x + 11, spkRunner.y + 3, 3, 3);
 
-            // Rintangan Berkas Revisi
             spkObstacles.forEach(obs => {
                 ctx.fillStyle = '#fbbf24';
                 ctx.beginPath();
@@ -1487,7 +1730,140 @@
             ctx.fillText(`HI ${String(Math.floor(spkHiScore)).padStart(5, '0')}  ${String(Math.floor(spkScore)).padStart(5, '0')}`, 330, 25);
         }
 
+        function muatDataSimulasiSandbox() {
+            if (dataPengadaan.length === 0) {
+                dataPengadaan = [
+                    {
+                        originalNo: 2,
+                        id: 'PKT-2026-002',
+                        tim: 'Tim Pelatihan Guru',
+                        tglAjuan: '2026-12-15',
+                        tglPenyelesaian: '',
+                        namaPekerjaan: 'Pengadaan Jasa Akomodasi Hotel Kegiatan Pelatihan Bakal Calon Kepala Sekolah APBD Kab Bandung di BBGTK Provinsi Jawa Barat pada Tahun 2026, Hotel Bandung',
+                        review: 'Review PPK',
+                        durasiWaktu: '30 Hari',
+                        linkDokumen: 'https://drive.google.com',
+                        ppk: 'Anne Greanne B. Sagita',
+                        pic: 'Shodiq Ridwanu',
+                        pokmil: 'Ahmad Djunaidi',
+                        penetapan: 'Jasa Lainnya',
+                        metodeBayar: 'LS Kontrak',
+                        kodeMak: '524111',
+                        nilaiPagu: 120000000,
+                        paguKontrak: 118500000,
+                        hpsKontrak: 117800000,
+                        nilaiKontrak: 117500000,
+                        metodePekerjaan: 'E-Purchasing',
+                        jenisBelanja: 'Belanja Jasa',
+                        bentukKontrak: 'Surat Perintah Kerja (SPK)',
+                        statusDokumen: 'Tanda Tangan PPK',
+                        noKontrak: '0118/XII/PBJ.B7.2/KU.01.02/2026',
+                        tglKontrak: '2026-12-15',
+                        nilaiSesuaiDok: 117500000,
+                        nilaiAddendum: 0,
+                        namaPenyedia: 'PT. Grand Hotel Bandung',
+                        linkScan: 'https://drive.google.com',
+                        spse: 'Paket Selesai'
+                    },
+                    {
+                        originalNo: 1,
+                        id: 'PKT-2026-001',
+                        tim: 'Tim Tata Usaha & Rumah Tangga',
+                        tglAjuan: '2026-11-20',
+                        tglPenyelesaian: '2026-12-05',
+                        namaPekerjaan: 'Pengadaan Perangkat Interactive Flat Panel (IFP) dan Perlengkapan Ruang Studio Media Pembelajaran BBGTK Jawa Barat',
+                        review: 'Proses Pekerjaan',
+                        durasiWaktu: '15 Hari',
+                        linkDokumen: 'https://drive.google.com',
+                        ppk: 'Rohimat',
+                        pic: 'Ade Ahmad',
+                        pokmil: 'Tim Pokmil',
+                        penetapan: 'Barang',
+                        metodeBayar: 'LS',
+                        kodeMak: '532111',
+                        nilaiPagu: 95000000,
+                        paguKontrak: 94000000,
+                        hpsKontrak: 93200000,
+                        nilaiKontrak: 92800000,
+                        metodePekerjaan: 'E-Purchasing',
+                        jenisBelanja: 'Belanja Modal',
+                        bentukKontrak: 'Surat Pesanan/E-katalog',
+                        statusDokumen: 'Arsip oleh PIC Pengadaan',
+                        noKontrak: '0094/XI/PBJ.B7.2/KU.01.02/2026',
+                        tglKontrak: '2026-11-22',
+                        nilaiSesuaiDok: 92800000,
+                        nilaiAddendum: 0,
+                        namaPenyedia: 'CV. Nusantara Edukasi Teknologi',
+                        linkScan: '',
+                        spse: 'Paket Selesai'
+                    }
+                ];
+            }
+
+            if (dataSpkKeuangan.length === 0) {
+                dataSpkKeuangan = [
+                    {
+                        id: 'SPK-2026-01',
+                        noMak: '524111',
+                        noKontrak: '0118/XII/PBJ.B7.2/KU.01.02/2026',
+                        tglKontrak: '2026-12-15',
+                        uraian: 'Pengadaan Jasa Akomodasi Hotel Kegiatan Pelatihan Bakal Calon Kepala Sekolah APBD Kab Bandung di BBGTK Provinsi Jawa Barat pada Tahun 2026',
+                        penyedia: 'PT. Grand Hotel Bandung',
+                        nilaiKontrak: 117500000,
+                        noAddendum: '-',
+                        tglAddendum: '-',
+                        nilaiAddendum: 0,
+                        noBast: '0121/XII/PBJ.B7.2/KU.01.02/2026',
+                        tglBast: '2026-12-15',
+                        caraBayar: 'LS Kontrak',
+                        petugas: 'Shodiq Ridwanu',
+                        noSpm: '00412/SPM-LS/2026',
+                        tglSpm: '2026-12-15',
+                        noSp2d: '260191304001245',
+                        tglSp2d: '2026-12-15',
+                        nilaiSpm: 117500000,
+                        ppn: 11644144,
+                        pph: 2117117,
+                        nilaiSp2d: 103738739
+                    }
+                ];
+            }
+
+            if (dataAjuanPenomoran.length === 0) {
+                dataAjuanPenomoran = [
+                    {
+                        id: 'AJN-2026-01',
+                        idPengadaan: 'PKT-2026-002',
+                        pejabat: 'Shodiq Ridwanu',
+                        jenisPengadaan: 'Jasa Lainnya',
+                        pekerjaan: 'Pengadaan Jasa Akomodasi Hotel Kegiatan Pelatihan Bakal Calon Kepala Sekolah APBD Kab Bandung di BBGTK Provinsi Jawa Barat pada Tahun 2026, Hotel Bandung',
+                        penyedia: 'PT. Grand Hotel Bandung',
+                        listSurat: [
+                            {
+                                id: 'SRT-2026-01',
+                                jenis: 'Surat Perjanjian (SP) / Surat Perintah Kerja (SPK)',
+                                tanggal: '2026-12-15',
+                                nomorLengkap: '0118/XII/PBJ.B7.2/KU.01.02/2026',
+                                nomorUrutAsli: 118,
+                                kunciBulan: '12-2026'
+                            }
+                        ]
+                    }
+                ];
+                nomorBulananPenomoran = { '12-2026': 119 };
+            }
+
+            renderMasterSettings();
+            renderAplikasi();
+            renderTabelSpkKeuangan();
+            renderSemuaPenomoran();
+        }
+
         function muatDataDariSpreadsheet() {
+            if (IS_SANDBOX_PREVIEW) {
+                muatDataSimulasiSandbox();
+                return;
+            }
             showLoading("Mengambil data dari Cloud...");
 
             fetch(`${WEB_APP_URL}?_=${Date.now()}`, { cache: 'no-store' })
@@ -1588,6 +1964,33 @@
         }
 
         function kirimKeSpreadsheet(payload, callback) {
+            if (IS_SANDBOX_PREVIEW) {
+                if (payload.sheetType === 'pengadaan') {
+                    if (payload.action === 'hapus') {
+                        dataPengadaan = dataPengadaan.filter(d => String(d.id) !== String(payload.id));
+                    } else if (payload.action === 'edit') {
+                        const idx = dataPengadaan.findIndex(d => String(d.id) === String(payload.id));
+                        if (idx !== -1) dataPengadaan[idx] = { ...dataPengadaan[idx], ...payload };
+                    } else {
+                        const nextNo = dataPengadaan.reduce((max, d) => Math.max(max, Number(d.originalNo) || 0), 0) + 1;
+                        dataPengadaan.unshift({ ...payload, originalNo: nextNo });
+                    }
+                    renderAplikasi();
+                } else if (payload.sheetType === 'spk') {
+                    if (payload.action === 'hapus') {
+                        dataSpkKeuangan = dataSpkKeuangan.filter(d => String(d.id) !== String(payload.id));
+                    } else if (payload.action === 'edit') {
+                        const idx = dataSpkKeuangan.findIndex(d => String(d.id) === String(payload.id));
+                        if (idx !== -1) dataSpkKeuangan[idx] = { ...dataSpkKeuangan[idx], ...payload };
+                    } else {
+                        dataSpkKeuangan.unshift({ ...payload });
+                    }
+                    renderTabelSpkKeuangan();
+                }
+                if (callback) callback();
+                return;
+            }
+
             showLoading("Menyimpan ke Cloud...");
             pastikanLogin().then(user => fetch(WEB_APP_URL, {
                 method: 'POST',
@@ -1725,6 +2128,11 @@
         }
 
         async function simpanMasterKeCloud(sebelumnya) {
+            if (IS_SANDBOX_PREVIEW) {
+                updateDropdowns();
+                showToast('Master data diperbarui (Mode Preview).');
+                return;
+            }
             try {
                 await simpanPengaturanAdmin({ adminAction: 'saveMasterData', masterData: masterData });
                 updateDropdowns();
@@ -1737,6 +2145,7 @@
         }
 
         async function simpanPengaturanAdmin(payload) {
+            if (IS_SANDBOX_PREVIEW) return;
             const user = await pastikanLogin();
             const verify = await fetch(`${WEB_APP_URL}?authNip=${encodeURIComponent(user.nip)}&_=${Date.now()}`).then(r => r.json());
             if (verify.status !== 'success' || !verify.user || !/^admin$/i.test(String(verify.user.peran || '').trim())) throw new Error('Akses ditolak. Hanya Admin yang dapat mengubah pengaturan.');
@@ -1814,6 +2223,14 @@
         let daftarPenggunaAdmin = [];
         let nipPenggunaSedangDiedit = '';
         async function muatPenggunaAdmin() {
+            if (IS_SANDBOX_PREVIEW) {
+                daftarPenggunaAdmin = [
+                    { nip: '199503282022031011', nama: 'Shodiq Ridwanu', peran: 'Admin', aktif: 'Ya' },
+                    { nip: '198705122015041002', nama: 'Anne Greanne B. Sagita', peran: 'PPK', aktif: 'Ya' }
+                ];
+                renderPenggunaAdmin();
+                return;
+            }
             const user = await pastikanLogin();
             const response = await fetch(`${WEB_APP_URL}?adminUsersNip=${encodeURIComponent(user.nip)}&_=${Date.now()}`).then(r => r.json());
             if (response.status !== 'success') throw new Error(response.message || 'Daftar pengguna tidak dapat dimuat.');
@@ -1874,9 +2291,11 @@
             dataPengadaanSebelumEdit = null;
             document.getElementById('formPengadaan').reset();
             document.getElementById('editId').value = '';
-            document.getElementById('modalTitle').innerText = 'Form Pengajuan & Pencatatan Pengadaan Baru';
-            document.getElementById('btnSimpanForm').innerText = 'Simpan Data';
+            document.getElementById('modalTitle').innerText = 'FORM PENGAJUAN & PENCATATAN PENGADAAN BARU';
+            document.getElementById('btnSimpanForm').innerHTML = '<i class="fas fa-save mr-1.5"></i> Simpan Data';
             updateDropdowns();
+            sinkronNamaPenyediaForm('');
+            scrollToFormSection('sec-step-1', 1);
             document.getElementById('modalForm').classList.remove('hidden');
         }
 
@@ -2113,12 +2532,15 @@
             document.getElementById('tglKontrak').value = formatInputDate(item.tglKontrak);
             document.getElementById('nilaiSesuaiDok').value = item.nilaiSesuaiDok || 0;
             document.getElementById('nilaiAddendum').value = item.nilaiAddendum || 0;
-            document.getElementById('namaPenyedia').value = item.namaPenyedia === '-' ? '' : (item.namaPenyedia || '');
+            const penyediaVal = item.namaPenyedia === '-' ? '' : (item.namaPenyedia || '');
+            document.getElementById('namaPenyedia').value = penyediaVal;
             document.getElementById('linkScan').value = item.linkScan || '';
             document.getElementById('spse').value = item.spse || 'Belum Tercatat';
 
-            document.getElementById('modalTitle').innerText = 'Edit Data Pengadaan';
-            document.getElementById('btnSimpanForm').innerText = 'Update Data';
+            document.getElementById('modalTitle').innerText = 'EDIT DATA PENGADAAN';
+            document.getElementById('btnSimpanForm').innerHTML = '<i class="fas fa-save mr-1.5"></i> Update Data';
+            sinkronNamaPenyediaForm(penyediaVal);
+            scrollToFormSection('sec-step-1', 1);
             document.getElementById('modalForm').classList.remove('hidden');
         }
 
@@ -2193,16 +2615,21 @@
                 ['Ketentuan Sanksi', 'Terhadap setiap keterlambatan penyelesaian pekerjaan Penyedia dikenakan denda 1/1000 setiap hari dari nilai kontrak.']
             ];
             const html = `<div class="ringkasan-pembayaran"><h2 style="text-align:center;font-size:14px;font-weight:bold;margin:0 0 12px">RINGKASAN PEMBAYARAN</h2><table>${rows.map((row, i) => `<tr><td class="nomor-baris">${i + 1}.</td><td class="label-baris">${escapeHtml(row[0])}</td><td class="titik-dua">:</td><td>${escapeHtml(row[1])}</td></tr>`).join('')}</table><div style="margin:22px 10% 0 auto;width:45%;text-align:center;font-size:11px;line-height:1.45"><div>Pejabat Pembuat Komitmen</div><div style="height:48px"></div><div style="font-weight:bold;text-decoration:underline">${escapeHtml(value(item.ppk))}</div></div></div>`;
-            document.getElementById('kontenCetak').innerHTML = html;
+            const targetCetak = document.getElementById('kontenCetak');
+            if (targetCetak) targetCetak.innerHTML = html;
         }
         async function cetakRincian(id) {
             const item = dataPengadaan.find(d => String(d.id) === String(id));
             if (!item) return;
             try {
                 const user = await pastikanLogin();
-                const response = await fetch(`${WEB_APP_URL}?suppliersNip=${encodeURIComponent(user.nip)}&_=${Date.now()}`).then(r => r.json());
-                if (response.status !== 'success') throw new Error(response.message || 'Data penyedia tidak dapat dimuat.');
-                semuaPenyediaRingkasan = response.suppliers || [];
+                if (IS_SANDBOX_PREVIEW) {
+                    semuaPenyediaRingkasan = sandboxSuppliers;
+                } else {
+                    const response = await fetch(`${WEB_APP_URL}?suppliersNip=${encodeURIComponent(user.nip)}&_=${Date.now()}`).then(r => r.json());
+                    if (response.status !== 'success') throw new Error(response.message || 'Data penyedia tidak dapat dimuat.');
+                    semuaPenyediaRingkasan = response.suppliers || [];
+                }
                 const norm = v => String(v || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('id');
                 pekerjaanRingkasanCetak = item;
                 const spk = temukanSpkRingkasan(item);
@@ -2236,6 +2663,26 @@
             };
             try {
                 if (!supplier.namaPenyedia || supplier.namaPenyedia === '-') throw new Error('Nama penyedia belum tersedia pada data ajuan/SPK. Lengkapi data penyedia terlebih dahulu di data pekerjaan.');
+                if (IS_SANDBOX_PREVIEW) {
+                    const norm = v => String(v || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('id');
+                    const record = {
+                        'Nama Penyedia': supplier.namaPenyedia,
+                        'Alamat': supplier.alamat,
+                        'Kode Pos': supplier.kodePos,
+                        'Telepon': supplier.telepon,
+                        'Email': supplier.email,
+                        'NPWP': supplier.npwp,
+                        'Nama Bank': supplier.namaBank,
+                        'Atas Nama Rekening': supplier.atasNamaRekening,
+                        'Nomor Rekening': supplier.nomorRekening
+                    };
+                    const idx = sandboxSuppliers.findIndex(v => norm(v['Nama Penyedia']) === norm(supplier.namaPenyedia));
+                    if (idx !== -1) sandboxSuppliers[idx] = record;
+                    else sandboxSuppliers.push(record);
+                    supplierRingkasanCetak = record;
+                    tutupFormDataPenyedia(); renderRingkasanPembayaran(); showToast('Profil penyedia tersimpan (Mode Preview).');
+                    return;
+                }
                 const user = await pastikanLogin();
                 await fetch(WEB_APP_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ supplierAction: 'saveSupplier', supplier, userNip: user.nip }) });
                 await new Promise(resolve => setTimeout(resolve, 900));
@@ -2719,7 +3166,7 @@
                     select.innerHTML += `<option value="${escapeHtml(dokumen)}">${escapeHtml(dokumen)}</option>`;
                 }
             }
-            if (currentUser && currentUser.nip) tarikDataTerbaruPenomoran();
+            if (currentUser && currentUser.nip && !IS_SANDBOX_PREVIEW) tarikDataTerbaruPenomoran();
         }
 
         function pindahSubtabPenomoran(subtabId) {
@@ -2731,6 +3178,10 @@
         }
 
         async function tarikDataTerbaruPenomoran() {
+            if (IS_SANDBOX_PREVIEW) {
+                renderSemuaPenomoran();
+                return;
+            }
             showLoading("Mengambil data penomoran...");
             try {
                 const user = await pastikanLogin();
@@ -2753,6 +3204,11 @@
         }
 
         async function simpanKeCloudPenomoran() {
+            if (IS_SANDBOX_PREVIEW) {
+                renderSemuaPenomoran();
+                showToast('Nomor surat tersimpan (Mode Preview).');
+                return;
+            }
             showLoading("Menyimpan ke Spreadsheet...");
             let flatData = [];
             dataAjuanPenomoran.forEach(ajuan => {
@@ -2953,7 +3409,7 @@
         async function bukaModalSuratPenomoranDariDaftar(idPengadaan) {
             try { await tarikDataTerbaruPenomoran(); }
             catch (err) { showToast(err.message || 'Tidak dapat memuat data penomoran.', 'error'); return; }
-            let item = dataPengadaan.find(d => Number(d.id) === Number(idPengadaan));
+            let item = dataPengadaan.find(d => String(d.id) === String(idPengadaan));
             if (!item) return;
 
             const ajuanMatch = getOrCreateAjuanUntukPekerjaan(item);
@@ -3196,12 +3652,12 @@
         document.addEventListener('keydown', event => {
             if (event.key !== 'Escape') return;
             if (!document.getElementById('loginModal').classList.contains('hidden')) tutupLoginNIP();
+            if (!document.getElementById('modalDataPenyedia').classList.contains('hidden')) return tutupFormDataPenyedia();
             if (!document.getElementById('modalForm').classList.contains('hidden')) closeModalForm();
             if (!document.getElementById('modalFormSPK').classList.contains('hidden')) closeModalSPK();
             if (!document.getElementById('modalAjuanPenomoran').classList.contains('hidden')) closeModalAjuanPenomoran();
             if (!document.getElementById('modalSuratPenomoran').classList.contains('hidden')) closeModalSuratPenomoran();
             if (!document.getElementById('modalCetak').classList.contains('hidden')) closeModalCetak();
-            if (!document.getElementById('modalDataPenyedia').classList.contains('hidden')) tutupFormDataPenyedia();
             if (!document.getElementById('modalKonfirmasi').classList.contains('hidden')) tutupKonfirmasi();
             if (!document.getElementById('editMasterModal').classList.contains('hidden')) document.getElementById('btnCancelEditMaster')?.click();
             if (!document.getElementById('modalOfflineGame').classList.contains('hidden')) closeOfflineGameModal();
