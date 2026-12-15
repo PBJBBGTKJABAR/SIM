@@ -1856,7 +1856,7 @@
                         let mappedPengadaan = response.pengadaan.map((item, originalIndex) => ({
                             originalNo: originalIndex + 1,
                             id: pick(item, ['ID', 'id']),
-                            tim: pick(item, ['Tim yang Mengajukan', 'Tim']),
+                            tim: pick(item, ['Tim yang', 'Tim yang Mengajukan', 'Tim']),
                             tglAjuan: pick(item, ['Tanggal Ajuan']),
                             tglPenyelesaian: pick(item, ['Tanggal Penyelesaian']),
                             namaPekerjaan: pick(item, ['Nama Pekerjaan']),
@@ -1950,7 +1950,7 @@
                     const savedRow = rows.find(row => String(row['ID'] ?? row['id'] ?? '') === String(payload.id));
                     const exists = Boolean(savedRow);
                     const fieldNames = payload.sheetType === 'pengadaan' ? {
-                        tim: 'Tim yang Mengajukan', tglAjuan: 'Tanggal Ajuan', tglPenyelesaian: 'Tanggal Penyelesaian',
+                        tim: ['Tim yang', 'Tim yang Mengajukan', 'Tim'], tglAjuan: 'Tanggal Ajuan', tglPenyelesaian: 'Tanggal Penyelesaian',
                         namaPekerjaan: 'Nama Pekerjaan', review: 'Review', durasiWaktu: 'Durasi Waktu',
                         linkDokumen: ['Link Dokumen Terkait/ Keterangan', 'Link Dokumen Terkait', 'Link Dokumen'], ppk: 'PPK', pic: 'Petugas Pengadaan',
                         pokmil: 'Petugas POKMIL/PP', penetapan: 'Penetapan Barang/Jasa', metodeBayar: 'Metode Pembayaran',
