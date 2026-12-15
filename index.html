@@ -3052,6 +3052,7 @@
         let dataAjuanPenomoran = [];
         let nomorBulananPenomoran = {};
         let aktifAjuanIdPenomoran = null;
+        let penomoranSedangDisimpan = false;
 
         function inisialisasiPenomoran() {
             const select = document.getElementById('jenisDokumenPenomoran');
@@ -3104,9 +3105,21 @@
         }
 
         async function simpanKeCloudPenomoran(pesanSukses = "Nomor surat berhasil disimpan ke Google Spreadsheet!") {
+            if (penomoranSedangDisimpan) return false;
+            penomoranSedangDisimpan = true;
+            const tombolSimpan = document.getElementById('btnSubmitSuratPenomoran');
+            const teksTombolSebelumnya = tombolSimpan ? tombolSimpan.innerHTML : '';
+            const tombolSebelumnyaDisabled = tombolSimpan ? tombolSimpan.disabled : false;
+            if (tombolSimpan) {
+                tombolSimpan.disabled = true;
+                tombolSimpan.innerHTML = '<i class="bi bi-arrow-repeat animate-spin"></i> Menyimpan...';
+                tombolSimpan.classList.add('opacity-70', 'cursor-wait');
+            }
             tampilkanNotifPopup('loading', 'Menyimpan Nomor Surat...', 'Sedang mengirim dan memverifikasi nomor surat ke Google Spreadsheet.');
+            const snapshotAjuan = JSON.parse(JSON.stringify(dataAjuanPenomoran));
+            const snapshotBulanan = JSON.parse(JSON.stringify(nomorBulananPenomoran));
             let flatData = [];
-            dataAjuanPenomoran.forEach(ajuan => {
+            snapshotAjuan.forEach(ajuan => {
                 (ajuan.listSurat || []).forEach(surat => {
                     flatData.push({
                         "No Urut": String(surat.nomorUrutAsli).padStart(4, '0'),
@@ -3125,7 +3138,7 @@
                 const user = await pastikanLogin();
                 const payloadKirim = {
                     userNip: user.nip,
-                    state: { dataAjuan: dataAjuanPenomoran, nomorBulanan: nomorBulananPenomoran },
+                    state: { dataAjuan: snapshotAjuan, nomorBulanan: snapshotBulanan },
                     dataFlat: flatData
                 };
                 await fetch(WEB_APP_URL, {
@@ -3137,8 +3150,13 @@
 
                 let terkonfirmasi = false;
                 let serverState = null;
-                for (let attempt = 0; attempt < 6; attempt++) {
-                    await new Promise(resolve => setTimeout(resolve, 900));
+                const jedaKonfirmasi = [0, 250, 500, 900, 1500];
+                const stateAjuanDiharapkan = JSON.stringify(snapshotAjuan);
+                const stateBulananDiharapkan = JSON.stringify(snapshotBulanan);
+                for (let attempt = 0; attempt < jedaKonfirmasi.length; attempt++) {
+                    if (jedaKonfirmasi[attempt] > 0) {
+                        await new Promise(resolve => setTimeout(resolve, jedaKonfirmasi[attempt]));
+                    }
                     const verifyResponse = await fetch(`${WEB_APP_URL}?penomoranNip=${encodeURIComponent(user.nip)}&_=${Date.now()}-${attempt}`, { cache: 'no-store' });
                     if (!verifyResponse.ok) continue;
                     const saved = await verifyResponse.json();
@@ -3146,9 +3164,8 @@
                         throw new Error(saved.message || 'Server menolak penyimpanan nomor surat.');
                     }
                     const savedAjuan = Array.isArray(saved.dataAjuan) ? saved.dataAjuan : [];
-                    const targetAjuan = savedAjuan.find(a => String(a.id) === String(aktifAjuanIdPenomoran));
-                    const localAjuan = dataAjuanPenomoran.find(a => String(a.id) === String(aktifAjuanIdPenomoran));
-                    if (!localAjuan || (targetAjuan && (targetAjuan.listSurat || []).length === (localAjuan.listSurat || []).length)) {
+                    const savedBulanan = (saved.nomorBulanan && typeof saved.nomorBulanan === 'object') ? saved.nomorBulanan : {};
+                    if (JSON.stringify(savedAjuan) === stateAjuanDiharapkan && JSON.stringify(savedBulanan) === stateBulananDiharapkan) {
                         terkonfirmasi = true;
                         serverState = saved;
                         break;
@@ -3172,6 +3189,13 @@
                 console.error("Gagal simpan penomoran:", error);
                 tampilkanNotifPopup('error', 'Kendala Menyimpan Nomor Surat', error.message || 'Gagal menyimpan data penomoran ke server. Silakan muat ulang data dan coba lagi.');
                 return false;
+            } finally {
+                penomoranSedangDisimpan = false;
+                if (tombolSimpan) {
+                    tombolSimpan.disabled = tombolSebelumnyaDisabled;
+                    tombolSimpan.innerHTML = teksTombolSebelumnya;
+                    tombolSimpan.classList.remove('opacity-70', 'cursor-wait');
+                }
             }
         }
 
@@ -3323,6 +3347,7 @@
                 tampilkanNotifPopup('error', 'Data Ajuan Tidak Ditemukan', 'Ajuan pekerjaan tidak ditemukan di memori. Silakan muat ulang data.');
                 return;
             }
+            document.getElementById('modalSuratPenomoran').dataset.idPengadaan = String(ajuan.idPengadaan || '');
             document.getElementById('infoPekerjaanPenomoran').innerText = ajuan.pekerjaan;
             document.getElementById('infoPenyediaPenomoran').innerText = ajuan.penyedia;
             batalEditSuratPenomoran();
@@ -3332,7 +3357,6 @@
 
         function closeModalSuratPenomoran() {
             document.getElementById('modalSuratPenomoran').classList.add('hidden');
-            renderSemuaPenomoran();
         }
 
         async function bukaModalSuratPenomoranDariDaftar(idPengadaan) {
@@ -3409,7 +3433,21 @@
 
             let ajuanIndex = dataAjuanPenomoran.findIndex(a => String(a.id) === String(aktifAjuanIdPenomoran));
             if (ajuanIndex === -1) {
-                tampilkanNotifPopup('error', 'Kendala Sesi Ajuan', 'Data ajuan pekerjaan tidak ditemukan. Tutup modal ini lalu buka kembali dari Daftar Pengadaan.');
+                const idPengadaanAktif = document.getElementById('modalSuratPenomoran').dataset.idPengadaan || '';
+                if (idPengadaanAktif) {
+                    ajuanIndex = dataAjuanPenomoran.findIndex(a => String(a.idPengadaan || '') === idPengadaanAktif);
+                }
+                if (ajuanIndex === -1 && idPengadaanAktif) {
+                    const itemPengadaan = dataPengadaan.find(d => String(d.id) === idPengadaanAktif);
+                    if (itemPengadaan) {
+                        const ajuanPulih = getOrCreateAjuanUntukPekerjaan(itemPengadaan);
+                        ajuanIndex = dataAjuanPenomoran.findIndex(a => String(a.id) === String(ajuanPulih.id));
+                    }
+                }
+                if (ajuanIndex >= 0) aktifAjuanIdPenomoran = dataAjuanPenomoran[ajuanIndex].id;
+            }
+            if (ajuanIndex === -1) {
+                tampilkanNotifPopup('error', 'Ajuan Tidak Ditemukan', 'Data pekerjaan tidak ditemukan. Tutup modal, muat ulang data, lalu coba lagi.');
                 return;
             }
 
