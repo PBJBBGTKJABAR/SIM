@@ -1172,6 +1172,7 @@
         let currentUser = null;
         try { currentUser = JSON.parse(sessionStorage.getItem('sipUser') || 'null'); } catch (_) {}
         let loginNipResolver = null;
+        let loginNipPromise = null;
 
         // ================= SISTEM POP-UP NOTIFIKASI STATUS =================
         let statusPopupAutoTimer = null;
@@ -1287,6 +1288,7 @@
 
         function pastikanLogin() {
             if (currentUser && currentUser.nip) return Promise.resolve(currentUser);
+            if (loginNipPromise) return loginNipPromise;
             const modal = document.getElementById('loginModal');
             const input = document.getElementById('inputLoginNIP');
             const error = document.getElementById('loginNipError');
@@ -1295,7 +1297,8 @@
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             setTimeout(() => input.focus(), 50);
-            return new Promise((resolve, reject) => { loginNipResolver = { resolve, reject }; });
+            loginNipPromise = new Promise((resolve, reject) => { loginNipResolver = { resolve, reject }; });
+            return loginNipPromise;
         }
 
         async function submitLoginNIP(event) {
@@ -1324,8 +1327,10 @@
                 perbaruiMenuPengguna();
                 document.getElementById('loginModal').classList.add('hidden');
                 document.getElementById('loginModal').classList.remove('flex');
-                if (loginNipResolver) loginNipResolver.resolve(currentUser);
+                const resolver = loginNipResolver;
                 loginNipResolver = null;
+                loginNipPromise = null;
+                if (resolver) resolver.resolve(currentUser);
                 showToast(`Akses diberikan untuk ${currentUser.nama}`);
             } catch (err) {
                 errorText.innerText = 'Tidak dapat memeriksa NIP saat ini. Periksa koneksi internet dan coba lagi.';
@@ -1340,8 +1345,10 @@
             const modal = document.getElementById('loginModal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
-            if (loginNipResolver) loginNipResolver.reject(new Error('Login dibatalkan.'));
+            const resolver = loginNipResolver;
             loginNipResolver = null;
+            loginNipPromise = null;
+            if (resolver) resolver.reject(new Error('Login dibatalkan.'));
         }
 
         function logoutSIP() {
@@ -3053,6 +3060,7 @@
         let nomorBulananPenomoran = {};
         let aktifAjuanIdPenomoran = null;
         let penomoranSedangDisimpan = false;
+        let penarikanDataPenomoranAktif = null;
 
         function inisialisasiPenomoran() {
             const select = document.getElementById('jenisDokumenPenomoran');
@@ -3074,33 +3082,42 @@
         }
 
         async function tarikDataTerbaruPenomoran(showStatus = false) {
-            showLoading("Mengambil data penomoran...");
-            try {
-                const user = await pastikanLogin();
-                const urlFetch = `${WEB_APP_URL}?penomoranNip=${encodeURIComponent(user.nip)}&_=${Date.now()}`;
-                const respon = await fetch(urlFetch, { cache: 'no-store' });
-                if (!respon.ok) throw new Error(`Server merespons dengan kode HTTP ${respon.status}.`);
-                const rawText = await respon.text();
-                let dataState;
+            if (penarikanDataPenomoranAktif) return penarikanDataPenomoranAktif;
+            const proses = (async () => {
+                let loadingDitampilkan = false;
                 try {
-                    dataState = JSON.parse(rawText);
-                } catch (_) {
-                    throw new Error('Respons server bukan format JSON yang valid. Pastikan Google Apps Script sudah di-deploy dengan benar.');
-                }
-                if (dataState.status === 'error') throw new Error(dataState.message || 'Akses penomoran ditolak oleh server.');
-                if (dataState.error) throw new Error(dataState.error);
+                    const user = await pastikanLogin();
+                    showLoading("Mengambil data penomoran...");
+                    loadingDitampilkan = true;
+                    const urlFetch = `${WEB_APP_URL}?penomoranNip=${encodeURIComponent(user.nip)}&_=${Date.now()}`;
+                    const respon = await fetch(urlFetch, { cache: 'no-store' });
+                    if (!respon.ok) throw new Error(`Server merespons dengan kode HTTP ${respon.status}.`);
+                    const rawText = await respon.text();
+                    let dataState;
+                    try {
+                        dataState = JSON.parse(rawText);
+                    } catch (_) {
+                        throw new Error('Respons server bukan format JSON yang valid. Pastikan Google Apps Script sudah di-deploy dengan benar.');
+                    }
+                    if (dataState.status === 'error') throw new Error(dataState.message || 'Akses penomoran ditolak oleh server.');
+                    if (dataState.error) throw new Error(dataState.error);
 
-                dataAjuanPenomoran = Array.isArray(dataState.dataAjuan) ? dataState.dataAjuan : [];
-                nomorBulananPenomoran = (dataState.nomorBulanan && typeof dataState.nomorBulanan === 'object') ? dataState.nomorBulanan : {};
-                renderSemuaPenomoran();
-                if (showStatus) {
-                    showToast("Data penomoran berhasil diperbarui dari server!");
+                    dataAjuanPenomoran = Array.isArray(dataState.dataAjuan) ? dataState.dataAjuan : [];
+                    nomorBulananPenomoran = (dataState.nomorBulanan && typeof dataState.nomorBulanan === 'object') ? dataState.nomorBulanan : {};
+                    renderSemuaPenomoran();
+                    if (showStatus) showToast("Data penomoran berhasil diperbarui dari server!");
+                } catch (error) {
+                    console.error("Detail Error Penomoran:", error);
+                    throw error;
+                } finally {
+                    if (loadingDitampilkan) hideLoading();
                 }
-            } catch (error) {
-                console.error("Detail Error Penomoran:", error);
-                throw error;
+            })();
+            penarikanDataPenomoranAktif = proses;
+            try {
+                return await proses;
             } finally {
-                hideLoading();
+                if (penarikanDataPenomoranAktif === proses) penarikanDataPenomoranAktif = null;
             }
         }
 
