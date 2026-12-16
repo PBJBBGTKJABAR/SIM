@@ -35,6 +35,7 @@
 
     <!-- Libraries -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
@@ -315,7 +316,7 @@
 
             <!-- FILTER & PENCARIAN -->
             <div class="bg-white dark:bg-[#0a1526] p-3 rounded-xl shadow-sm border border-slate-200 dark:border-white/10 mb-4">
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
                     <div>
                         <input type="text" id="cariKeyword" onkeyup="renderAplikasi()" placeholder="Cari Pekerjaan / Penyedia / Tim..." class="w-full px-3 py-1.5 border rounded-lg dark:bg-[#050b14] dark:border-white/15 text-xs focus:outline-none focus:border-[#00b4ff]">
                     </div>
@@ -331,6 +332,11 @@
                             <option value="Proses Pekerjaan">Proses Pekerjaan</option>
                             <option value="Pending">Pending</option>
                             <option value="Batal">Batal</option>
+                        </select>
+                    </div>
+                    <div>
+                        <select id="filterTahunAnggaranList" onchange="ubahTahunAnggaranAktif(this.value)" class="w-full px-3 py-1.5 border rounded-lg dark:bg-[#050b14] dark:border-white/15 text-xs focus:outline-none focus:border-[#00b4ff]">
+                            <option value="">Semua Tahun Anggaran</option>
                         </select>
                     </div>
                 </div>
@@ -363,6 +369,21 @@
                 <div><div class="text-[10px] font-bold uppercase tracking-[.18em] text-[#fbbf24]">Pelaporan Pengadaan</div><h2 class="mt-1 text-lg font-extrabold">Matriks Rekap &amp; Realisasi</h2><p id="rekapRingkasanFilter" class="mt-1 text-[11px] text-slate-300">Ringkasan seluruh data yang tersedia</p></div>
                 <div class="flex flex-wrap gap-2"><button type="button" onclick="eksporMatriksExcel()" class="rounded-lg bg-emerald-600 hover:bg-emerald-500 px-3 py-2 text-xs font-bold text-white shadow transition"><i class="fas fa-file-excel mr-1"></i> Excel</button><button type="button" onclick="eksporMatriksPDF()" class="rounded-lg bg-white/10 px-3 py-2 text-xs font-bold text-white ring-1 ring-white/30 hover:bg-white/20 transition"><i class="fas fa-file-pdf mr-1 text-[#fbbf24]"></i> PDF</button></div>
             </div>
+
+            <section class="mb-4 rounded-xl border border-sky-200 bg-white p-4 shadow-sm dark:border-[#00b4ff]/25 dark:bg-[#0a1526]">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div><p class="text-[10px] font-bold uppercase tracking-[.16em] text-amber-600 dark:text-[#fbbf24]">Persiapan Awal Tahun</p><h3 class="mt-1 text-sm font-extrabold text-slate-800 dark:text-white">Tahun Anggaran <span id="labelPersiapanTahun">2027</span></h3><p class="mt-1 text-[10px] text-slate-500 dark:text-slate-400">Arsip lama tetap tersimpan. Data lama yang belum memiliki tahun akan diisi dari tanggal ajuan; periksa bila tahun anggarannya berbeda.</p></div>
+                    <div class="flex flex-wrap gap-2"><select id="filterRekapTahunAnggaran" onchange="ubahTahunAnggaranAktif(this.value)" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 dark:border-white/15 dark:bg-[#050b14] dark:text-white" aria-label="Pilih Tahun Anggaran"></select><button type="button" onclick="bukaModalTambah(document.getElementById('filterRekapTahunAnggaran').value)" class="btn-primary-brand rounded-lg px-3 py-2 text-xs font-bold"><i class="fas fa-plus mr-1"></i>Tambah Paket Tahun Ini</button></div>
+                </div>
+                <div class="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
+                    <div class="rounded-lg bg-sky-50 p-3 dark:bg-[#008ae6]/10"><p class="text-[9px] font-bold uppercase text-slate-500 dark:text-slate-400">Paket Tahun Ini</p><p id="persiapanJumlahPaket" class="mt-1 text-lg font-extrabold text-slate-800 dark:text-white">0 paket</p></div>
+                    <div class="rounded-lg bg-emerald-50 p-3 dark:bg-emerald-500/10"><p class="text-[9px] font-bold uppercase text-slate-500 dark:text-slate-400">Total PAGU DIPA</p><p id="persiapanNilaiPagu" class="mt-1 text-sm font-extrabold text-emerald-700 dark:text-emerald-300">Rp 0</p></div>
+                    <div class="rounded-lg bg-amber-50 p-3 dark:bg-amber-500/10"><p class="text-[9px] font-bold uppercase text-slate-500 dark:text-slate-400">Perlu Dilengkapi</p><p id="persiapanBelumLengkap" class="mt-1 text-lg font-extrabold text-amber-700 dark:text-amber-300">0 paket</p></div>
+                    <div class="rounded-lg bg-slate-50 p-3 dark:bg-white/5"><p class="text-[9px] font-bold uppercase text-slate-500 dark:text-slate-400">Master Personel</p><p id="persiapanMasterStatus" class="mt-1 text-sm font-extrabold text-slate-800 dark:text-white">Memeriksa...</p></div>
+                </div>
+                <div id="persiapanDistribusi" class="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-2"></div>
+                <p id="catatanPersiapanTahun" class="mt-2 text-[10px] text-slate-500 dark:text-slate-400">Periksa master PPK, petugas, dan POKMIL sebelum mengisi paket tahun ini.</p>
+            </section>
 
             <div class="mb-4 rounded-xl border border-slate-200 bg-white p-3 shadow-sm dark:border-white/10 dark:bg-[#0a1526]">
                 <div class="mb-2 flex flex-wrap items-center justify-between gap-2"><div><h3 class="text-xs font-bold text-slate-800 dark:text-white"><i class="fas fa-sliders text-[#00b4ff] mr-1.5"></i>Filter Laporan</h3><p class="text-[10px] text-slate-500 dark:text-slate-400">Semua filter ikut diterapkan ke matriks, Excel, dan PDF.</p></div><button type="button" onclick="resetFilterRekap()" class="rounded-lg border border-slate-200 px-3 py-1.5 text-[10px] font-semibold text-slate-600 hover:bg-slate-50 dark:border-white/15 dark:text-slate-300 dark:hover:border-[#fbbf24]/50 dark:hover:text-[#fbbf24]"><i class="fas fa-rotate-left mr-1"></i>Reset</button></div>
@@ -408,7 +429,8 @@
             <div id="subtab-ajuan" class="subtab-penomoran-content">
                 <div class="flex justify-between items-center mb-4 flex-wrap gap-2">
                     <h3 class="text-lg font-bold text-slate-800 dark:text-white">Dashboard Ajuan <span class="text-[#008ae6] dark:text-[#00b4ff]">Nomor Surat</span></h3>
-                    <div class="flex gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <label class="text-xs font-semibold text-slate-500 dark:text-slate-400">Tahun Anggaran <select id="filterTahunAnggaranPenomoran" onchange="ubahTahunAnggaranAktif(this.value)" class="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs text-slate-700 dark:border-white/15 dark:bg-[#050b14] dark:text-white"></select></label>
                         <button type="button" onclick="tarikDataTerbaruPenomoran()" class="bg-slate-200 dark:bg-[#0a1526] border border-transparent dark:border-white/15 text-slate-700 dark:text-slate-200 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-slate-300 dark:hover:border-[#00b4ff]/40 transition"><i class="bi bi-arrow-clockwise text-[#00b4ff]"></i> Refresh Data</button>
                         <button type="button" onclick="bukaModalAjuanPenomoran()" class="btn-primary-brand px-3 py-1.5 rounded-lg text-xs font-bold"><i class="bi bi-plus-circle-fill mr-1"></i> Tambah Surat</button>
                     </div>
@@ -438,7 +460,10 @@
             <div id="subtab-rekap" class="subtab-penomoran-content hidden">
                 <div class="flex justify-between items-center mb-4 flex-wrap gap-2">
                     <h3 class="text-lg font-bold text-slate-800 dark:text-white">Rekapitulasi Nomor Surat <span class="text-[#008ae6] dark:text-[#00b4ff]">PBJ BBGTK Jabar</span></h3>
-                    <span class="bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300 border border-transparent dark:border-emerald-500/30 text-xs font-bold px-3 py-1.5 rounded-full"><i class="bi bi-cloud-check-fill mr-1"></i> Tersinkronisasi Otomatis</span>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <label class="text-xs font-semibold text-slate-500 dark:text-slate-400">Tahun Anggaran <select id="filterTahunAnggaranPenomoranRekap" onchange="ubahTahunAnggaranAktif(this.value)" class="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs text-slate-700 dark:border-white/15 dark:bg-[#050b14] dark:text-white"></select></label>
+                        <span class="bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300 border border-transparent dark:border-emerald-500/30 text-xs font-bold px-3 py-1.5 rounded-full"><i class="bi bi-cloud-check-fill mr-1"></i> Tersinkronisasi Otomatis</span>
+                    </div>
                 </div>
 
                 <div class="bg-white dark:bg-[#0a1526] rounded-xl shadow border border-slate-200 dark:border-white/10 overflow-hidden">
@@ -463,6 +488,9 @@
 
         <!-- ================= TAB 4: SPK KEUANGAN ================= -->
         <div id="tab-spk" class="tab-content">
+            <div class="mb-3 flex justify-end">
+                <label class="text-xs font-semibold text-slate-500 dark:text-slate-400">Tahun Anggaran <select id="filterTahunAnggaranSpk" onchange="ubahTahunAnggaranAktif(this.value)" class="ml-1 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs text-slate-700 dark:border-white/15 dark:bg-[#050b14] dark:text-white"></select></label>
+            </div>
             <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-4">
                 <div class="bg-white dark:bg-[#0a1526] border border-slate-200 dark:border-white/10 border-l-4 border-l-[#00b4ff] dark:border-l-[#00b4ff] p-3.5 rounded-xl shadow-sm">
                     <span class="text-[11px] text-slate-500 dark:text-slate-400 font-semibold block">Total Nilai SPM</span>
@@ -537,9 +565,11 @@
                 </div>
                 <hr class="my-3 dark:border-white/10">
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">Ekspor Data SIM (CSV):</label>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">Ekspor Data SIM:</label>
                     <div class="flex flex-wrap gap-2">
-                        <button type="button" onclick="eksporKeCSV()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition">Ekspor Data Pengadaan</button>
+                        <button type="button" onclick="eksporKeCSV()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition">Pengadaan CSV</button>
+                        <button type="button" onclick="eksporPengadaanExcel()" class="bg-green-700 hover:bg-green-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition"><i class="fas fa-file-excel mr-1"></i>Pengadaan Excel</button>
+                        <button type="button" onclick="eksporPengadaanPDF()" class="bg-rose-600 hover:bg-rose-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition"><i class="fas fa-file-pdf mr-1"></i>Pengadaan PDF</button>
                         <button type="button" onclick="eksporSpkCSV()" class="btn-primary-brand px-3 py-1.5 rounded-lg text-xs font-bold">Ekspor Data SPK</button>
                         <button type="button" onclick="eksporRekapCSV()" class="bg-slate-600 hover:bg-slate-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition">Unduh Matriks Rekap Lengkap</button>
                     </div>
@@ -682,7 +712,7 @@
                     <section id="sec-step-1" class="bg-white dark:bg-[#050b14]/80 rounded-xl border border-slate-200 dark:border-white/10 p-4 sm:p-5 shadow-sm">
                         <h4 class="text-slate-800 dark:text-[#00b4ff] font-bold text-xs sm:text-sm border-b border-slate-200 dark:border-white/10 pb-2.5 mb-4">1. Informasi Umum &amp; Waktu</h4>
 
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-3.5">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-3.5">
                             <div>
                                 <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Tim yang Mengajukan <span class="text-rose-500">*</span></label>
                                 <input type="text" id="tim" required placeholder="Contoh: Tim Pelatihan Guru" class="w-full px-3 py-2 border border-slate-300 dark:border-white/15 rounded-lg bg-white dark:bg-[#0a1526] focus:outline-none focus:border-[#008ae6] dark:focus:border-[#00b4ff]">
@@ -690,6 +720,10 @@
                             <div>
                                 <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Tanggal Ajuan <span class="text-rose-500">*</span></label>
                                 <input type="date" id="tglAjuan" required class="w-full px-3 py-2 border border-slate-300 dark:border-white/15 rounded-lg bg-white dark:bg-[#0a1526] focus:outline-none focus:border-[#008ae6] dark:focus:border-[#00b4ff]">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Tahun Anggaran <span class="text-rose-500">*</span></label>
+                                <select id="tahunAnggaran" required class="w-full px-3 py-2 border border-slate-300 dark:border-white/15 rounded-lg bg-white dark:bg-[#0a1526] focus:outline-none focus:border-[#008ae6] dark:focus:border-[#00b4ff]"></select>
                             </div>
                         </div>
 
@@ -1167,6 +1201,27 @@
         let dataPengadaan = [];
         let dataSpkKeuangan = [];
         let dataPengadaanSebelumEdit = null;
+
+        function tahunAnggaranDisarankan() {
+            const now = new Date();
+            return now.getFullYear() + (now.getMonth() >= 9 ? 1 : 0);
+        }
+        function daftarTahunAnggaran() {
+            const base = new Date().getFullYear();
+            return [...new Set([
+                ...dataPengadaan.map(item => Number(item.tahunAnggaran)).filter(Number.isFinite),
+                base - 1, base, base + 1, base + 2
+            ])].filter(year => year > 2000).sort((a, b) => b - a);
+        }
+        function isiPilihanTahunAnggaran(select, selectedValue, includeAll = false) {
+            if (!select) return;
+            const years = daftarTahunAnggaran();
+            const selected = String(selectedValue || '');
+            select.innerHTML = (includeAll ? '<option value="">Semua Tahun Anggaran</option>' : '') + years.map(year => `<option value="${year}">${year}</option>`).join('');
+            if (selected && years.includes(Number(selected))) select.value = selected;
+            else if (!includeAll) select.value = String(tahunAnggaranDisarankan());
+            else select.value = '';
+        }
 
         const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzKe6CY3HZwIWhJwFejzhJTJFdla04gLMZzMSz8yGf5aBobl-CMqcG5LP6V8NodQcL-DA/exec";
         let currentUser = null;
@@ -1858,6 +1913,7 @@
                             id: pick(item, ['ID', 'id']),
                             tim: pick(item, ['Tim yang', 'Tim yang Mengajukan', 'Tim']),
                             tglAjuan: pick(item, ['Tanggal Ajuan']),
+                            tahunAnggaran: pick(item, ['Tahun Anggaran'], parseTanggalRekap(pick(item, ['Tanggal Ajuan']))?.getFullYear() || ''),
                             tglPenyelesaian: pick(item, ['Tanggal Penyelesaian']),
                             namaPekerjaan: pick(item, ['Nama Pekerjaan']),
                             review: pick(item, ['Review'], 'Review PPK'),
@@ -1885,6 +1941,14 @@
                             linkScan: pick(item, ['Link Scan Dokumen Kontrak']),
                             spse: pick(item, ['Pencatatan di SPSE'], 'Belum Tercatat')
                         }));
+                        const nomorPerTahun = new Map();
+                        mappedPengadaan.forEach(item => {
+                            const tahun = String(item.tahunAnggaran || '').trim();
+                            if (!tahun) return;
+                            const nomor = (nomorPerTahun.get(tahun) || 0) + 1;
+                            nomorPerTahun.set(tahun, nomor);
+                            item.originalNo = nomor;
+                        });
                         dataPengadaan = mappedPengadaan.reverse();
                     }
 
@@ -1917,6 +1981,12 @@
                     }
 
                     renderAplikasi();
+                    perbaruiFilterTahunAnggaranList();
+                    const tahunAktifAwal = document.getElementById('filterRekapTahunAnggaran').value;
+                    if ([...document.getElementById('filterTahunAnggaranList').options].some(option => option.value === tahunAktifAwal)) {
+                        document.getElementById('filterTahunAnggaranList').value = tahunAktifAwal;
+                        renderAplikasi();
+                    }
                     renderTabelSpkKeuangan();
                     closeOfflineGameModal();
                     return true;
@@ -1950,7 +2020,7 @@
                     const savedRow = rows.find(row => String(row['ID'] ?? row['id'] ?? '') === String(payload.id));
                     const exists = Boolean(savedRow);
                     const fieldNames = payload.sheetType === 'pengadaan' ? {
-                        tim: ['Tim yang', 'Tim yang Mengajukan', 'Tim'], tglAjuan: 'Tanggal Ajuan', tglPenyelesaian: 'Tanggal Penyelesaian',
+                        tim: ['Tim yang', 'Tim yang Mengajukan', 'Tim'], tglAjuan: 'Tanggal Ajuan', tahunAnggaran: 'Tahun Anggaran', tglPenyelesaian: 'Tanggal Penyelesaian',
                         namaPekerjaan: 'Nama Pekerjaan', review: 'Review', durasiWaktu: 'Durasi Waktu',
                         linkDokumen: ['Link Dokumen Terkait/ Keterangan', 'Link Dokumen Terkait', 'Link Dokumen'], ppk: 'PPK', pic: 'Petugas Pengadaan',
                         pokmil: 'Petugas POKMIL/PP', penetapan: 'Penetapan Barang/Jasa', metodeBayar: 'Metode Pembayaran',
@@ -2231,13 +2301,14 @@
             });
         }
 
-        async function bukaModalTambah() {
+        async function bukaModalTambah(tahunTarget = '') {
             try { await pastikanLogin(); } catch (err) { return showToast(err.message || 'Login diperlukan.', 'error'); }
             dataPengadaanSebelumEdit = null;
             document.getElementById('formPengadaan').reset();
             document.getElementById('editId').value = '';
             document.getElementById('modalTitle').innerText = 'FORM PENGAJUAN & PENCATATAN PENGADAAN BARU';
             document.getElementById('btnSimpanForm').innerHTML = '<i class="fas fa-save mr-1.5"></i> Simpan Data';
+            isiPilihanTahunAnggaran(document.getElementById('tahunAnggaran'), tahunTarget || String(tahunAnggaranDisarankan()));
             updateDropdowns();
             sinkronNamaPenyediaForm('');
             scrollToFormSection('sec-step-1', 1);
@@ -2259,6 +2330,7 @@
                 id: editId ? editId : Date.now(),
                 tim: document.getElementById('tim').value,
                 tglAjuan: document.getElementById('tglAjuan').value,
+                tahunAnggaran: document.getElementById('tahunAnggaran').value,
                 tglPenyelesaian: document.getElementById('tglPenyelesaian').value || '',
                 namaPekerjaan: document.getElementById('namaPekerjaan').value,
                 review: document.getElementById('review').value,
@@ -2401,13 +2473,30 @@
             });
         }
 
+        function tahunAnggaranSpk(item) {
+            const norm = value => String(value || '').trim().toLocaleLowerCase('id');
+            const linkedPackage = dataPengadaan.find(p =>
+                (norm(item.noKontrak) && norm(item.noKontrak) !== '-' && norm(item.noKontrak) === norm(p.noKontrak)) ||
+                (norm(item.noMak) && norm(item.noMak) !== '-' && norm(item.noMak) === norm(p.kodeMak) && norm(item.penyedia) === norm(p.namaPenyedia)) ||
+                (norm(item.uraian) && norm(item.uraian) !== '-' && norm(item.uraian) === norm(p.namaPekerjaan) && norm(item.penyedia) === norm(p.namaPenyedia))
+            );
+            if (linkedPackage && linkedPackage.tahunAnggaran) return String(linkedPackage.tahunAnggaran);
+            return String(parseTanggalRekap(item.tglKontrak)?.getFullYear() || parseTanggalRekap(item.tglSpm)?.getFullYear() || '');
+        }
+
+        function dataSpkTahunAktif() {
+            const year = tahunAnggaranAktif();
+            return year ? dataSpkKeuangan.filter(item => tahunAnggaranSpk(item) === year) : [...dataSpkKeuangan];
+        }
+
         function renderTabelSpkKeuangan() {
             const tbody = document.getElementById('tabelSpkKeuangan');
             tbody.innerHTML = '';
+            const spkTahun = dataSpkTahunAktif();
 
             let sumSpm = 0, sumSp2d = 0, sumPpn = 0, sumPph = 0;
 
-            dataSpkKeuangan.forEach(item => {
+            spkTahun.forEach(item => {
                 sumSpm += (item.nilaiSpm || 0);
                 sumSp2d += (item.nilaiSp2d || 0);
                 sumPpn += (item.ppn || 0);
@@ -2419,12 +2508,13 @@
             document.getElementById('infografisTotalPpn').innerText = formatRupiah(sumPpn);
             document.getElementById('infografisTotalPph').innerText = formatRupiah(sumPph);
 
-            if (dataSpkKeuangan.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="8" class="text-center text-slate-500 dark:text-slate-400 py-6">Belum ada data SPK Keuangan yang diinput.</td></tr>`;
+            if (spkTahun.length === 0) {
+                const year = tahunAnggaranAktif();
+                tbody.innerHTML = `<tr><td colspan="8" class="text-center text-slate-500 dark:text-slate-400 py-6">${year ? `Belum ada data SPK Keuangan untuk Tahun Anggaran ${escapeHtml(year)}.` : 'Belum ada data SPK Keuangan yang diinput.'}</td></tr>`;
                 return;
             }
 
-            dataSpkKeuangan.forEach((item, idx) => {
+            spkTahun.forEach((item, idx) => {
                 const tr = document.createElement('tr');
                 tr.className = "hover:bg-slate-50 dark:hover:bg-[#008ae6]/5 transition border-b dark:border-white/5 align-top";
                 tr.innerHTML = `
@@ -2457,6 +2547,7 @@
             document.getElementById('editId').value = item.id;
             document.getElementById('tim').value = item.tim || '';
             document.getElementById('tglAjuan').value = formatInputDate(item.tglAjuan);
+            isiPilihanTahunAnggaran(document.getElementById('tahunAnggaran'), item.tahunAnggaran || String(parseTanggalRekap(item.tglAjuan)?.getFullYear() || tahunAnggaranDisarankan()));
             document.getElementById('tglPenyelesaian').value = formatInputDate(item.tglPenyelesaian);
             document.getElementById('namaPekerjaan').value = item.namaPekerjaan || '';
             document.getElementById('review').value = item.review || 'Review PPK';
@@ -2671,6 +2762,46 @@
             select.value = names.includes(oldValue) ? oldValue : '';
             renderMatriksRekap();
         }
+        function perbaruiPilihanTahunAnggaranRekap() {
+            const select = document.getElementById('filterRekapTahunAnggaran');
+            if (!select) return;
+            const previous = select.value || String(tahunAnggaranDisarankan());
+            isiPilihanTahunAnggaran(select, previous, true);
+            if (select.value === '') select.value = String(tahunAnggaranDisarankan());
+        }
+        function renderPersiapanTahunAnggaran() {
+            const select = document.getElementById('filterRekapTahunAnggaran');
+            if (!select) return;
+            const year = select.value;
+            const items = year ? dataPengadaan.filter(item => String(item.tahunAnggaran || '') === year) : dataPengadaan;
+            const pagu = items.reduce((sum, item) => sum + (Number(item.nilaiPagu) || 0), 0);
+            const incomplete = items.filter(item => !item.tim || !item.namaPekerjaan || !item.ppk || !item.pic || !item.kodeMak || !item.metodeBayar).length;
+            const roles = [
+                ['PPK', masterData.ppk], ['Petugas', masterData.pic], ['POKMIL/PP', masterData.pokmil]
+            ];
+            const ready = roles.filter(([, list]) => Array.isArray(list) && list.some(name => String(name || '').trim())).length;
+            const yearLabel = year || 'Semua Tahun';
+            document.getElementById('labelPersiapanTahun').textContent = yearLabel;
+            document.getElementById('persiapanJumlahPaket').textContent = `${items.length} paket`;
+            document.getElementById('persiapanNilaiPagu').textContent = formatRupiah(pagu);
+            document.getElementById('persiapanBelumLengkap').textContent = `${incomplete} paket`;
+            document.getElementById('persiapanMasterStatus').textContent = `${ready}/3 kelompok siap`;
+            const distributions = [
+                { title: 'Jenis Pengadaan', key: 'penetapan', values: masterData.penetapan || [] },
+                { title: 'Metode Pengadaan', key: 'metodePekerjaan', values: masterData.metodePekerjaan || [] }
+            ];
+            document.getElementById('persiapanDistribusi').innerHTML = distributions.map(group => {
+                const categories = [...new Set([...group.values, ...items.map(item => String(item[group.key] || '').trim()).filter(Boolean)])];
+                const counts = categories.map(name => [name, items.filter(item => String(item[group.key] || '').trim() === name).length]);
+                const missing = items.filter(item => !String(item[group.key] || '').trim()).length;
+                if (missing) counts.push(['Belum ditentukan', missing]);
+                const body = counts.length ? counts.map(([name, count]) => `<tr class="border-t border-slate-100 dark:border-white/5"><td class="px-3 py-1.5">${escapeHtml(name)}</td><td class="px-2 py-1.5 text-center font-semibold">${count}</td><td class="px-3 py-1.5 text-right">${items.length ? (count * 100 / items.length).toFixed(1) : '0.0'}%</td></tr>`).join('') : '<tr><td colspan="3" class="px-3 py-4 text-center text-slate-400">Belum ada paket tahun ini.</td></tr>';
+                return `<div class="overflow-hidden rounded-lg border border-slate-200 dark:border-white/10"><h4 class="bg-slate-50 px-3 py-2 text-[10px] font-bold text-slate-700 dark:bg-[#050b14] dark:text-slate-200">${group.title} · ${yearLabel}</h4><table class="w-full text-[10px]"><thead class="text-slate-500 dark:text-slate-400"><tr><th class="px-3 py-1.5 text-left font-semibold">Kategori</th><th class="px-2 py-1.5 text-center font-semibold">Jumlah</th><th class="px-3 py-1.5 text-right font-semibold">%</th></tr></thead><tbody>${body}</tbody></table></div>`;
+            }).join('');
+            document.getElementById('catatanPersiapanTahun').textContent = items.length
+                ? `${incomplete ? 'Lengkapi PPK, petugas, kode MAK, metode, dan identitas paket pada data yang masih kosong.' : 'Data utama paket tahun ini sudah terisi. Master personel tetap digunakan lintas tahun.'} Arsip tahun lain tidak berubah.`
+                : `Belum ada paket Tahun Anggaran ${yearLabel}. Master personel ${ready}/3 kelompok sudah siap; gunakan tombol Tambah Paket Tahun Ini untuk mulai mencatat. Data tahun sebelumnya tetap tersimpan.`;
+        }
         function perbaruiTahunRekap() {
             const dateMode = document.getElementById('filterRekapTanggal').value;
             const key = dateMode === 'kontrak' ? 'tglKontrak' : (dateMode === 'realisasi' ? 'tglPenyelesaian' : 'tglAjuan');
@@ -2694,6 +2825,7 @@
             ];
             status.innerHTML = '<option value="">Semua status</option>' + statuses.map(([value, label]) => `<option value="${escapeHtml(value)}">${escapeHtml(label)}</option>`).join('');
             status.value = statuses.some(([value]) => value === selectedStatus) ? selectedStatus : '';
+            perbaruiPilihanTahunAnggaranRekap();
             perbaruiPilihanPersonelRekap();
             perbaruiTahunRekap();
             rekapFilterDiinisialisasi = true;
@@ -2715,8 +2847,10 @@
             const year = document.getElementById('filterRekapTahun').value;
             const part = Number(document.getElementById('filterRekapBagian').value || 0);
             const status = document.getElementById('filterRekapStatus').value;
+            const yearBudget = document.getElementById('filterRekapTahunAnggaran').value;
             const query = document.getElementById('filterRekapCari').value.trim().toLocaleLowerCase('id');
             return dataPengadaan.filter(item => {
+                if (yearBudget && String(item.tahunAnggaran || '') !== yearBudget) return false;
                 if (role !== 'all' && person && String(item[{ pic: 'pic', ppk: 'ppk', pp: 'pokmil' }[role]] || '').trim() !== person) return false;
                 if (status.startsWith('review:') && String(item.review || '') !== status.slice(7)) return false;
                 if (status.startsWith('dokumen:') && String(item.statusDokumen || '') !== status.slice(8)) return false;
@@ -2753,6 +2887,7 @@
         }
         function buatKeteranganFilterRekap() {
             const period = document.getElementById('filterRekapPeriode').value;
+            const yearBudget = document.getElementById('filterRekapTahunAnggaran').value;
             const year = document.getElementById('filterRekapTahun').value;
             const part = document.getElementById('filterRekapBagian').value;
             const role = document.getElementById('filterRekapPeran').value;
@@ -2761,6 +2896,7 @@
             const dateMode = document.getElementById('filterRekapTanggal').value;
             const dateName = dateMode === 'kontrak' ? 'tanggal kontrak/SPK' : (dateMode === 'realisasi' ? 'tanggal penyelesaian/realisasi' : 'tanggal ajuan');
             let parts = [];
+            if (yearBudget) parts.push(`Tahun Anggaran ${yearBudget}`);
             if (period === 'year') parts.push(`Tahun ${year || 'semua'}`);
             if (period === 'semester') parts.push(`Semester ${part}, ${year || 'semua'}`);
             if (period === 'quarter') parts.push(`Triwulan ${part}, ${year || 'semua'}`);
@@ -2795,6 +2931,7 @@
         }
         function renderMatriksRekap() {
             if (!document.getElementById('tabelMatriksRekap')) return;
+            renderPersiapanTahunAnggaran();
             const items = ambilDataFilterRekap();
             renderRingkasanPeran(items);
             const aggregate = buatAgregatRekap(items);
@@ -2822,9 +2959,47 @@
             document.getElementById('filterRekapPersonel').value = '';
             document.getElementById('filterRekapTanggal').value = 'ajuan';
             document.getElementById('filterRekapPeriode').value = 'all';
+            document.getElementById('filterRekapTahunAnggaran').value = '';
             document.getElementById('filterRekapStatus').value = '';
             document.getElementById('filterRekapCari').value = '';
             ubahJenisPeriodeRekap(); perbaruiPilihanPersonelRekap(); perbaruiTahunRekap();
+        }
+
+        function perbaruiFilterTahunAnggaranList() {
+            const select = document.getElementById('filterTahunAnggaranList');
+            if (!select) return;
+            const previous = select.value;
+            isiPilihanTahunAnggaran(select, previous, true);
+            const selectedYear = String(document.getElementById('filterRekapTahunAnggaran')?.value || previous || '');
+            ['filterTahunAnggaranPenomoran', 'filterTahunAnggaranPenomoranRekap', 'filterTahunAnggaranSpk'].forEach(id => {
+                const yearSelect = document.getElementById(id);
+                if (yearSelect) isiPilihanTahunAnggaran(yearSelect, selectedYear, true);
+            });
+        }
+
+        function ubahTahunAnggaranAktif(year) {
+            const dashboardSelect = document.getElementById('filterRekapTahunAnggaran');
+            ['filterTahunAnggaranList', 'filterTahunAnggaranPenomoran', 'filterTahunAnggaranPenomoranRekap', 'filterTahunAnggaranSpk'].forEach(id => {
+                const select = document.getElementById(id);
+                if (select && [...select.options].some(option => option.value === String(year))) select.value = String(year);
+            });
+            if (dashboardSelect && [...dashboardSelect.options].some(option => option.value === String(year))) dashboardSelect.value = String(year);
+            renderPersiapanTahunAnggaran();
+            renderAplikasi();
+            renderMatriksRekap();
+            renderSemuaPenomoran();
+            renderTabelSpkKeuangan();
+        }
+
+        function tahunAnggaranAktif() {
+            const dashboardSelect = document.getElementById('filterRekapTahunAnggaran');
+            const listSelect = document.getElementById('filterTahunAnggaranList');
+            return String((dashboardSelect && dashboardSelect.value) || (listSelect && listSelect.value) || '');
+        }
+
+        function dataPengadaanTahunAktif() {
+            const year = tahunAnggaranAktif();
+            return year ? dataPengadaan.filter(item => String(item.tahunAnggaran || '') === year) : [...dataPengadaan];
         }
 
         function renderAplikasi() {
@@ -2834,12 +3009,14 @@
             const keyword = document.getElementById('cariKeyword').value.toLowerCase();
             const filterPicVal = document.getElementById('filterPic').value;
             const filterStatusVal = document.getElementById('filterStatus').value;
+            const filterTahunAnggaran = document.getElementById('filterTahunAnggaranList').value;
 
             let filteredData = dataPengadaan.filter(item => {
                 const matchKeyword = item.namaPekerjaan.toLowerCase().includes(keyword) || item.namaPenyedia.toLowerCase().includes(keyword) || item.tim.toLowerCase().includes(keyword);
                 const matchPic = filterPicVal === "" || item.pic === filterPicVal;
                 const matchStatus = filterStatusVal === "" || item.review === filterStatusVal;
-                return matchKeyword && matchPic && matchStatus;
+                const matchTahun = filterTahunAnggaran === "" || String(item.tahunAnggaran || '') === filterTahunAnggaran;
+                return matchKeyword && matchPic && matchStatus && matchTahun;
             });
 
             if (filteredData.length === 0) {
@@ -2858,7 +3035,7 @@
                         <td rowspan="2" class="px-2 py-1.5 text-center align-top border-r-2 border-b-[3px] border-[#008ae6]/50 dark:border-[#00b4ff]/30 bg-sky-50/70 dark:bg-[#050b14]/70"><span class="inline-flex min-w-7 h-7 items-center justify-center rounded-md bg-[#008ae6] text-white text-[11px] font-bold shadow-sm">${item.originalNo}</span></td>
                         <td class="px-2.5 py-1.5 min-w-[260px]">
                             <button type="button" class="block text-left text-[13px] font-semibold text-[#008ae6] dark:text-[#00b4ff] hover:underline leading-snug" onclick="bukaModalSuratPenomoranDariDaftar('${escapeHtml(item.id)}')" title="Klik untuk melihat dan menambahkan nomor surat">${escapeHtml(item.namaPekerjaan)}</button>
-                            <div class="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[10px] text-slate-500 dark:text-slate-400"><span><i class="fas fa-users mr-1 text-slate-400"></i>${escapeHtml(item.tim || 'Tim belum diisi')}</span><span><i class="far fa-calendar mr-1 text-slate-400"></i>${formatTanggalTampilan(item.tglAjuan) === '-' ? 'Tanggal belum diisi' : formatTanggalTampilan(item.tglAjuan)}</span></div>
+                            <div class="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[10px] text-slate-500 dark:text-slate-400"><span><i class="fas fa-users mr-1 text-slate-400"></i>${escapeHtml(item.tim || 'Tim belum diisi')}</span><span><i class="far fa-calendar mr-1 text-slate-400"></i>${formatTanggalTampilan(item.tglAjuan) === '-' ? 'Tanggal belum diisi' : formatTanggalTampilan(item.tglAjuan)}</span><span class="rounded bg-amber-50 px-1 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300">TA ${escapeHtml(item.tahunAnggaran || '-')}</span></div>
                         </td>
                         <td class="px-2.5 py-1.5 min-w-[190px]">
                             <div class="flex flex-wrap gap-1"><span class="px-1.5 py-0.5 rounded bg-sky-50 text-[#008ae6] dark:bg-[#00b4ff]/15 dark:text-[#00b4ff] text-[10px]">${escapeHtml(item.penetapan || 'Jenis belum diisi')}</span><span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-200 text-[10px]">${escapeHtml(item.metodeBayar || 'Metode belum diisi')}</span></div>
@@ -2922,37 +3099,161 @@
         }
 
         function eksporKeCSV() {
-            if (dataPengadaan.length === 0) return tampilkanNotifPopup('warning', 'Data Kosong', 'Belum ada data pengadaan untuk diekspor!');
+            const items = dataPengadaanTahunAktif();
+            if (items.length === 0) return tampilkanNotifPopup('warning', 'Data Kosong', 'Belum ada data pengadaan pada tahun yang dipilih untuk diekspor!');
             const rows = [[
                 "No", "Tim yang Mengajukan", "Tanggal Ajuan", "Tanggal Penyelesaian / Realisasi", "Nama Pekerjaan",
                 "Review", "Durasi Waktu", "Link Dokumen Terkait", "PPK", "Petugas Pengadaan", "Petugas POKMIL/PP",
                 "Penetapan Barang/Jasa", "Metode Pembayaran", "Kode MAK", "Nilai PAGU DIPA", "Pagu Kontrak",
                 "HPS Kontrak", "Nilai Kontrak", "Metode Pekerjaan", "Jenis Belanja", "Dokumen Kontrak",
                 "Status Dokumen", "Nomor Kontrak", "Tanggal SPK", "Nilai Kontrak (Sesuai Dok.)",
-                "Nilai Addendum", "Nama Penyedia", "Link Scan Dokumen Kontrak", "Pencatatan di SPSE"
+                "Nilai Addendum", "Nama Penyedia", "Link Scan Dokumen Kontrak", "Pencatatan di SPSE", "Tahun Anggaran"
             ]];
-            dataPengadaan.forEach((item) => {
+            items.forEach((item) => {
                 rows.push([
                     item.originalNo, item.tim, formatTanggalTampilan(item.tglAjuan), formatTanggalTampilan(item.tglPenyelesaian), item.namaPekerjaan,
                     item.review, item.durasiWaktu, item.linkDokumen, item.ppk, item.pic, item.pokmil,
                     item.penetapan, item.metodeBayar, item.kodeMak, item.nilaiPagu, item.paguKontrak,
                     item.hpsKontrak, item.nilaiKontrak, item.metodePekerjaan, item.jenisBelanja, item.bentukKontrak,
                     item.statusDokumen, item.noKontrak, formatTanggalTampilan(item.tglKontrak), item.nilaiSesuaiDok,
-                    item.nilaiAddendum, item.namaPenyedia, item.linkScan, item.spse
+                    item.nilaiAddendum, item.namaPenyedia, item.linkScan, item.spse, item.tahunAnggaran
                 ]);
             });
             unduhBlobCSV("Data_Pengadaan_Sheet1.csv", rows);
             showToast("Data Pengadaan berhasil diunduh!");
         }
 
+        function dataPengadaanUntukEkspor() {
+            const items = dataPengadaanTahunAktif();
+            const headers = [
+                "No", "Tim yang Mengajukan", "Tanggal Ajuan", "Tanggal Penyelesaian / Realisasi", "Nama Pekerjaan",
+                "Review", "Durasi Waktu", "Link Dokumen Terkait", "PPK", "Petugas Pengadaan", "Petugas POKMIL/PP",
+                "Penetapan Barang/Jasa", "Metode Pembayaran", "Kode MAK", "Nilai PAGU DIPA", "Pagu Kontrak",
+                "HPS Kontrak", "Nilai Kontrak", "Metode Pekerjaan", "Jenis Belanja", "Dokumen Kontrak",
+                "Status Dokumen", "Nomor Kontrak", "Tanggal SPK", "Nilai Kontrak (Sesuai Dok.)",
+                "Nilai Addendum", "Nama Penyedia", "Link Scan Dokumen Kontrak", "Pencatatan di SPSE", "Tahun Anggaran"
+            ];
+            const records = items.map(item => [
+                item.originalNo, item.tim, formatTanggalTampilan(item.tglAjuan), formatTanggalTampilan(item.tglPenyelesaian), item.namaPekerjaan,
+                item.review, item.durasiWaktu, item.linkDokumen, item.ppk, item.pic, item.pokmil,
+                item.penetapan, item.metodeBayar, item.kodeMak, item.nilaiPagu, item.paguKontrak,
+                item.hpsKontrak, item.nilaiKontrak, item.metodePekerjaan, item.jenisBelanja, item.bentukKontrak,
+                item.statusDokumen, item.noKontrak, formatTanggalTampilan(item.tglKontrak), item.nilaiSesuaiDok,
+                item.nilaiAddendum, item.namaPenyedia, item.linkScan, item.spse, item.tahunAnggaran
+            ]);
+            return { headers, records };
+        }
+
+        function eksporPengadaanExcel() {
+            const items = dataPengadaanTahunAktif();
+            if (!items.length) return tampilkanNotifPopup('warning', 'Data Kosong', 'Belum ada data pengadaan pada tahun yang dipilih untuk diekspor.');
+            if (!window.XLSX) return tampilkanNotifPopup('error', 'Excel Belum Siap', 'Pustaka Excel belum termuat. Periksa koneksi internet lalu muat ulang halaman.');
+            const { headers, records } = dataPengadaanUntukEkspor();
+            const totalNilai = items.reduce((sum, item) => sum + (Number(item.nilaiKontrak) || 0), 0);
+            const year = tahunAnggaranAktif();
+            const summary = XLSX.utils.aoa_to_sheet([
+                [`REKAP DATA PENGADAAN${year ? ` · TAHUN ANGGARAN ${year}` : ''}`],
+                ['Tanggal ekspor', new Date().toLocaleDateString('id-ID')],
+                ['Jumlah pekerjaan', items.length],
+                ['Total nilai kontrak', totalNilai],
+                [],
+                ['Catatan', 'Rincian seluruh pekerjaan tersedia pada sheet Data Pengadaan.']
+            ]);
+            summary['!cols'] = [{ wch: 28 }, { wch: 48 }];
+            const details = XLSX.utils.aoa_to_sheet([headers, ...records]);
+            details['!cols'] = headers.map((heading, i) => ({ wch: Math.min(34, records.reduce((width, row) => Math.max(width, String(row[i] == null ? '' : row[i]).length + 2), Math.max(14, heading.length + 2))) }));
+            details['!autofilter'] = { ref: details['!ref'] };
+            details['!freeze'] = { xSplit: 0, ySplit: 1 };
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, summary, 'Ringkasan');
+            XLSX.utils.book_append_sheet(workbook, details, 'Data Pengadaan');
+            XLSX.writeFile(workbook, 'Rekap_Data_Pengadaan.xlsx');
+            showToast(`Excel pengadaan berhasil diunduh (${records.length} pekerjaan).`);
+        }
+
+        async function eksporPengadaanPDF() {
+            const items = dataPengadaanTahunAktif();
+            if (!items.length) return tampilkanNotifPopup('warning', 'Data Kosong', 'Belum ada data pengadaan pada tahun yang dipilih untuk diekspor.');
+            const JsPDF = window.jspdf && window.jspdf.jsPDF ? window.jspdf.jsPDF : window.jsPDF;
+            if (!JsPDF) return tampilkanNotifPopup('error', 'PDF Belum Siap', 'Pustaka PDF belum termuat. Pastikan koneksi internet aktif lalu muat ulang halaman.');
+            const { headers, records } = dataPengadaanUntukEkspor();
+            try {
+                const pdf = new JsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4', compress: true });
+                const margin = 30;
+                const pageWidth = pdf.internal.pageSize.getWidth();
+                const pageHeight = pdf.internal.pageSize.getHeight();
+                const columnGap = 22;
+                const columnWidth = (pageWidth - margin * 2 - columnGap) / 2;
+                const lineHeight = 9;
+                const safeText = value => String(value == null || value === '' ? '-' : value)
+                    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7E]/g, ' ');
+                const drawPageHeader = (continued = false) => {
+                    pdf.setFont('helvetica', 'bold');
+                    pdf.setFontSize(15);
+                    const year = tahunAnggaranAktif();
+                    pdf.text(`${continued ? 'REKAP DATA PENGADAAN (LANJUTAN)' : 'REKAP DATA PENGADAAN'}${!continued && year ? ` · TA ${year}` : ''}`, margin, margin);
+                    pdf.setFont('helvetica', 'normal');
+                    pdf.setFontSize(8);
+                    pdf.text(`BBGTK Provinsi Jawa Barat | Ekspor ${new Date().toLocaleDateString('id-ID')} | ${records.length} pekerjaan`, margin, margin + 14);
+                    pdf.setDrawColor(2, 132, 199);
+                    pdf.line(margin, margin + 20, pageWidth - margin, margin + 20);
+                    return margin + 34;
+                };
+                let y = drawPageHeader();
+                let totalNilai = 0;
+                items.forEach(item => { totalNilai += Number(item.nilaiKontrak) || 0; });
+                pdf.setFontSize(8);
+                pdf.text(`Total nilai kontrak: ${safeText(formatRupiah(totalNilai))}`, margin, y);
+                y += 18;
+                const titleIndex = headers.indexOf('Nama Pekerjaan');
+                const remaining = headers.map((heading, index) => ({ heading, index })).filter(field => field.index !== titleIndex && field.index !== 0);
+                const half = Math.ceil(remaining.length / 2);
+
+                records.forEach((record, itemIndex) => {
+                    const leftFields = remaining.slice(0, half);
+                    const rightFields = remaining.slice(half);
+                    const makeLines = fields => fields.flatMap(field => {
+                        const value = field.index === 17 && record[field.index] !== '' ? formatRupiah(record[field.index]) : record[field.index];
+                        const text = `${field.heading}: ${safeText(value)}`;
+                        return pdf.splitTextToSize(text, columnWidth - 10);
+                    });
+                    const leftLines = makeLines(leftFields);
+                    const rightLines = makeLines(rightFields);
+                    const titleLines = pdf.splitTextToSize(`${itemIndex + 1}. ${safeText(record[titleIndex] || '(Nama pekerjaan belum diisi)')}`, pageWidth - margin * 2 - 14);
+                    const blockHeight = titleLines.length * 12 + Math.max(leftLines.length, rightLines.length) * lineHeight + 15;
+                    if (y + blockHeight > pageHeight - margin) {
+                        pdf.addPage();
+                        y = drawPageHeader(true);
+                    }
+                    pdf.setFillColor(224, 242, 254);
+                    pdf.rect(margin, y - 8, pageWidth - margin * 2, titleLines.length * 12 + 4, 'F');
+                    pdf.setFont('helvetica', 'bold');
+                    pdf.setFontSize(9);
+                    pdf.text(titleLines, margin + 5, y);
+                    y += titleLines.length * 12 + 4;
+                    pdf.setFont('helvetica', 'normal');
+                    pdf.setFontSize(7);
+                    leftLines.forEach((line, index) => pdf.text(line, margin + 5, y + index * lineHeight));
+                    rightLines.forEach((line, index) => pdf.text(line, margin + columnWidth + columnGap + 5, y + index * lineHeight));
+                    y += Math.max(leftLines.length, rightLines.length) * lineHeight + 11;
+                });
+                pdf.save('Rekap_Data_Pengadaan.pdf');
+                showToast(`PDF pengadaan berhasil diunduh (${records.length} pekerjaan).`);
+            } catch (err) {
+                console.error('Gagal membuat PDF pengadaan:', err);
+                tampilkanNotifPopup('error', 'Gagal Membuat PDF', 'PDF gagal dibuat. Coba unduh Excel atau periksa koneksi browser.');
+            }
+        }
+
         function eksporSpkCSV() {
-            if (dataSpkKeuangan.length === 0) return tampilkanNotifPopup('warning', 'Data Kosong', 'Belum ada data SPK untuk diekspor!');
+            const items = dataSpkTahunAktif();
+            if (items.length === 0) return tampilkanNotifPopup('warning', 'Data Kosong', 'Belum ada data SPK pada tahun yang dipilih untuk diekspor!');
             const rows = [[
                 "No MAK", "No Kontrak", "Tgl Kontrak", "Uraian Pekerjaan", "Penyedia Jasa", "Nilai Kontrak",
                 "No Addendum", "Tgl Addendum", "Nilai Addendum", "No BAST", "Tgl BAST", "Cara Pembayaran",
                 "Petugas Pengadaan", "No SPM", "Tgl SPM", "No SP2D", "Tgl SP2D", "Nilai SPM", "PPN", "PPh", "Nilai SP2D"
             ]];
-            dataSpkKeuangan.forEach((item) => {
+            items.forEach((item) => {
                 rows.push([
                     item.noMak, item.noKontrak, formatTanggalTampilan(item.tglKontrak), item.uraian, item.penyedia, item.nilaiKontrak,
                     item.noAddendum, formatTanggalTampilan(item.tglAddendum), item.nilaiAddendum, item.noBast, formatTanggalTampilan(item.tglBast), item.caraBayar,
@@ -2964,13 +3265,14 @@
         }
 
         function eksporRekapCSV() {
+            const items = dataPengadaanTahunAktif();
             const spseList = ["Belum Tercatat", "Sudah Draf", "Paket Selesai"];
             const rows = [[
                 "Petugas Pengadaan", "Jumlah Kontrak",
                 ...masterData.metodeBayar, ...masterData.penetapan, ...masterData.statusDokumen, ...spseList
             ]];
             masterData.pic.forEach(picName => {
-                const rowKontrak = dataPengadaan.filter(d => d.pic === picName);
+                const rowKontrak = items.filter(d => d.pic === picName);
                 rows.push([
                     picName, rowKontrak.length,
                     ...masterData.metodeBayar.map(m => rowKontrak.filter(d => d.metodeBayar === m).length),
@@ -2987,7 +3289,7 @@
             return items.map(item => ({
                 "No.": item.originalNo, "Tim yang Mengajukan": item.tim, "Tanggal Ajuan": formatTanggalTampilan(item.tglAjuan), "Tanggal Penyelesaian / Realisasi": formatTanggalTampilan(item.tglPenyelesaian),
                 "Nama Pekerjaan": item.namaPekerjaan, "Review": item.review, "Durasi Waktu": item.durasiWaktu,
-                "Link Dokumen Terkait": item.linkDokumen, "PPK": item.ppk, "Petugas Pengadaan": item.pic,
+                "Tahun Anggaran": item.tahunAnggaran, "Link Dokumen Terkait": item.linkDokumen, "PPK": item.ppk, "Petugas Pengadaan": item.pic,
                 "Petugas POKMIL/PP": item.pokmil, "Penetapan Barang/Jasa": item.penetapan,
                 "Metode Pembayaran": item.metodeBayar, "Kode MAK": item.kodeMak,
                 "Nilai PAGU DIPA": item.nilaiPagu, "Pagu Kontrak": item.paguKontrak, "HPS Kontrak": item.hpsKontrak,
@@ -3034,7 +3336,7 @@
             const { rows, total, label, metode, penetapan, dokumen, spse } = aggregate;
             const summaryHtml = [['Metode Pembayaran', 'metode', metode], ['Penetapan Barang/Jasa', 'penetapan', penetapan], ['Status Dokumen', 'dokumen', dokumen], ['Pencatatan SPSE', 'spse', spse]].map(([title, key, options]) => `<h3 style="font-size:10px;margin:10px 0 4px">${escapeHtml(title)}</h3><table class="pdf-table"><thead><tr>${['Kelompok', 'Jumlah Pekerjaan', 'Nilai Kontrak', ...options].map(v => `<th>${escapeHtml(v)}</th>`).join('')}</tr></thead><tbody>${[...rows, total].map(row => `<tr><td>${escapeHtml(row.nama)}</td><td>${row.jumlah}</td><td>${escapeHtml(formatRupiah(row.nilai))}</td>${options.map(v => `<td>${row[key][v] || 0}</td>`).join('')}</tr>`).join('')}</tbody></table>`).join('');
             const detailFields = [
-                ['No.', 'originalNo'], ['Tim yang Mengajukan', 'tim'], ['Tanggal Ajuan', 'tglAjuan'], ['Tanggal Penyelesaian / Realisasi', 'tglPenyelesaian'], ['Review', 'review'], ['Durasi Waktu', 'durasiWaktu'],
+                ['No.', 'originalNo'], ['Tahun Anggaran', 'tahunAnggaran'], ['Tim yang Mengajukan', 'tim'], ['Tanggal Ajuan', 'tglAjuan'], ['Tanggal Penyelesaian / Realisasi', 'tglPenyelesaian'], ['Review', 'review'], ['Durasi Waktu', 'durasiWaktu'],
                 ['Link Dokumen Terkait', 'linkDokumen'], ['PPK', 'ppk'], ['Petugas Pengadaan', 'pic'], ['Petugas POKMIL/PP', 'pokmil'], ['Penetapan Barang/Jasa', 'penetapan'],
                 ['Metode Pembayaran', 'metodeBayar'], ['Kode MAK', 'kodeMak'], ['Nilai PAGU DIPA', 'nilaiPagu'], ['Pagu Kontrak', 'paguKontrak'], ['HPS Kontrak', 'hpsKontrak'], ['Nilai Kontrak', 'nilaiKontrak'],
                 ['Metode Pekerjaan', 'metodePekerjaan'], ['Jenis Belanja', 'jenisBelanja'], ['Dokumen Kontrak', 'bentukKontrak'], ['Status Dokumen', 'statusDokumen'], ['Nomor Kontrak', 'noKontrak'], ['Tanggal SPK', 'tglKontrak'],
@@ -3297,11 +3599,12 @@
         }
 
         function bukaModalAjuanPenomoran() {
-            daftarPilihanPekerjaanPenomoran = [...dataPengadaan].filter(item => item.namaPekerjaan)
+            const tahunAktif = tahunAnggaranAktif();
+            daftarPilihanPekerjaanPenomoran = [...dataPengadaan].filter(item => item.namaPekerjaan && (!tahunAktif || String(item.tahunAnggaran || '') === tahunAktif))
                 .sort((a, b) => tanggalPekerjaanKeWaktu(b.tglAjuan) - tanggalPekerjaanKeWaktu(a.tglAjuan));
             document.getElementById('cariPekerjaanPenomoran').value = '';
             renderPilihanPekerjaanPenomoran();
-            document.getElementById('judulModalAjuanPenomoran').innerText = 'Pilih Pekerjaan untuk Surat Baru';
+            document.getElementById('judulModalAjuanPenomoran').innerText = `Pilih Pekerjaan untuk Surat Baru${tahunAktif ? ` · TA ${tahunAktif}` : ''}`;
             document.getElementById('modalAjuanPenomoran').classList.remove('hidden');
         }
 
@@ -3353,20 +3656,35 @@
             });
         }
 
+        function tahunAnggaranAjuanPenomoran(ajuan) {
+            let item = dataPengadaan.find(p => String(p.id) === String(ajuan.idPengadaan || ''));
+            if (!item) item = dataPengadaan.find(p => p.namaPekerjaan === ajuan.pekerjaan && String(p.namaPenyedia || '') === String(ajuan.penyedia || ''));
+            if (item && item.tahunAnggaran) return String(item.tahunAnggaran);
+            const suratDate = (ajuan.listSurat || []).map(surat => parseTanggalRekap(surat.tanggal)?.getFullYear()).find(Boolean);
+            return String(suratDate || '');
+        }
+
+        function dataAjuanPenomoranTahunAktif() {
+            const year = tahunAnggaranAktif();
+            return year ? dataAjuanPenomoran.filter(ajuan => tahunAnggaranAjuanPenomoran(ajuan) === year) : [...dataAjuanPenomoran];
+        }
+
         function renderTabelAjuanPenomoran() {
             const tbody = document.getElementById('tabelAjuanPenomoran');
             if (!tbody) return;
             tbody.innerHTML = '';
-            if (dataAjuanPenomoran.length === 0) {
+            const ajuanTahun = dataAjuanPenomoranTahunAktif();
+            if (ajuanTahun.length === 0) {
+                const year = tahunAnggaranAktif();
                 return tbody.innerHTML = `
                     <tr><td colspan="7" class="text-center py-8 text-slate-400">
                         <i class="bi bi-inboxes text-3xl block mb-2"></i>
-                        <h5 class="font-bold">Belum ada data ajuan</h5>
-                        <p class="text-xs">Silakan pilih pekerjaan dari Daftar Pengadaan melalui tombol "Tambah Surat".</p>
+                        <h5 class="font-bold">${year ? `Belum ada data ajuan untuk TA ${escapeHtml(year)}` : 'Belum ada data ajuan'}</h5>
+                        <p class="text-xs">${year ? 'Paket dan nomor surat dari tahun lain tetap tersimpan.' : 'Silakan pilih pekerjaan dari Daftar Pengadaan melalui tombol "Tambah Surat".'}</p>
                     </td></tr>`;
             }
 
-            dataAjuanPenomoran.forEach((ajuan, i) => {
+            ajuanTahun.forEach((ajuan, i) => {
                 const badgeClass = getWarnaBadgePenomoran(ajuan.jenisPengadaan);
                 const jumlahSurat = Array.isArray(ajuan.listSurat) ? ajuan.listSurat.length : 0;
                 tbody.innerHTML += `
@@ -3656,7 +3974,7 @@
             if (!tbody) return;
             tbody.innerHTML = '';
             let semuaSurat = [];
-            dataAjuanPenomoran.forEach(ajuan => {
+            dataAjuanPenomoranTahunAktif().forEach(ajuan => {
                 (ajuan.listSurat || []).forEach(surat => {
                     semuaSurat.push({ ...surat, pekerjaan: ajuan.pekerjaan, penyedia: ajuan.penyedia });
                 });
